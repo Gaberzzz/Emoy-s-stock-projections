@@ -20,7 +20,7 @@ Expected: all suites pass, including:
 
 | Suite | Proves |
 |-------|--------|
-| `calc/__tests__/workbook-reference.test.ts` | Defaults still match the workbook (SC-001, FR-040) |
+| `calc/__tests__/projection.test.ts`, `liquidation.test.ts`, `sales.test.ts` | Workbook fixture: defaults still match the workbook (SC-001, FR-040) |
 | `calc/formula/__tests__/*` | Parser, allowed names, errors, DIV_ZERO, defaults = 001 engine |
 | `calc/__tests__/custom-profile.test.ts` | Reference tests 2–5 in [calc-engine-v1.1](./contracts/calc-engine-v1.1.md#reference-tests) |
 | `storage/__tests__/migration-v2.test.ts` | v1 → v2 keeps every position unchanged (SC-008) |
