@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Open: FR-021 (catalog market) and FR-030 (custom formula scope) await the user's answers.
+- All items pass. Clarifications resolved 2026-12-14 (catalog: US stocks; formulas: thresholds + rewrite workbook formulas, no new columns).
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

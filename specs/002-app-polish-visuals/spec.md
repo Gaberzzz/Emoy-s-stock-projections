@@ -32,6 +32,13 @@ stored only on the phone, and it works fully offline. This feature adds:
 The app stays offline-first. Opening a live chart is a hand-off to the phone's browser; the app itself
 still downloads no market data.
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q: Which market's stocks go in the built-in catalog? → A: US stocks only.
+- Q: How far can the user change the formulas? → A: Change the numbers in the rules (band thresholds, % sold steps) and rewrite any of the workbook formulas (GP, NP, RD, Realized, M, To Play x) using named inputs. Adding new result columns is out of scope.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the analyses as charts (Priority: P1)
@@ -229,10 +236,9 @@ default placeholder.
 **Stock catalog and live-chart links**
 
 - **FR-021**: The app MUST include a built-in, offline catalog of well-known stocks, each with name,
-  ticker, exchange, icon and a link to a live chart page. The catalog covers
-  [NEEDS CLARIFICATION: which market(s) — Philippine Stock Exchange, US exchanges, or both? This decides
-  which companies are listed and which chart website the links point to.] and MUST hold at least 30
-  stocks.
+  ticker, exchange, icon and a link to a live chart page. The catalog covers well-known stocks listed
+  on US exchanges (for example NYSE and NASDAQ) and MUST hold at least 30 stocks. Philippine (PSE) and
+  other stocks are added by the user as custom stocks (FR-026).
 - **FR-022**: Users MUST be able to search the catalog by part of the ticker or name.
 - **FR-023**: Users MUST be able to link a position to one stock (from the catalog or custom), change the
   link, or remove it.
@@ -249,11 +255,14 @@ default placeholder.
 
 **Custom formulas**
 
-- **FR-030**: Users MUST be able to replace the default calculation with their own. Scope:
-  [NEEDS CLARIFICATION: what can be changed? (A) only numbers in the rules — band thresholds and % sold
-  steps — per position; (B) A plus writing a new expression for any of the workbook formulas (GP, NP, RD,
-  Realized, M, To Play x) using the named inputs; (C) B plus adding extra result columns of the user's
-  own.]
+- **FR-030**: Users MUST be able to replace the default calculation with their own, in two ways:
+  (a) change the numbers in the rules: the Classification band thresholds (1, 1.5, 2.5), the To Play
+  thresholds (0 and 350) and the % sold steps; and (b) write their own expression for any of the workbook
+  formulas: GP, NP, RD, Realized, M and To Play x. Expressions use the named inputs TS, NE, AP, TSR, p
+  (% sold) and the lot values, with arithmetic operators and parentheses. Adding new result columns is
+  out of scope.
+- **FR-030a**: Custom formulas MUST apply app-wide by default, and users MAY override them for a single
+  position; a position-level override wins over the app-wide one.
 - **FR-031**: A custom formula MUST be checked before it is saved (only known inputs and operators, valid
   syntax); an invalid formula MUST be rejected with a message, and the previous formula stays in use.
 - **FR-032**: Users MUST be able to reset any custom formula to the workbook default in one action.
@@ -281,7 +290,7 @@ default placeholder.
   linked to many positions.
 - **Stock link on a position**: optional reference from a Position to one catalog or custom stock.
 - **Custom formula**: which result it replaces (or adds), the expression or values, a version, the date
-  saved; scope per position or app-wide depends on FR-030.
+  saved; app-wide, or overridden for one position (FR-030a).
 - **Position** (from 001): gains an optional stock link, a created date and a last-updated date.
 
 ## Success Criteria *(mandatory)*
@@ -314,5 +323,9 @@ default placeholder.
 - The pie/donut summary uses data the app already has (net expense and recorded sales); it does not need
   market prices.
 - The app remains a personal, single-user app with no login; app-store publishing is still out of scope.
+- The catalog's live-chart links point to one free, widely used chart website for US stocks; the user
+  can change any link.
+- Custom formulas apply app-wide unless overridden per position, because most users with their own
+  method use it for every stock.
 - Custom formulas use a small, safe formula language over the app's named inputs (for example TS, NE,
   AP, TSR, p); they cannot run code or reach outside the app.
