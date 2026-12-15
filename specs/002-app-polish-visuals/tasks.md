@@ -212,9 +212,9 @@ match the workbook again (spec US5, quickstart step 7).
 **Independent Test**: Install a build on Android and iOS and check the icon in each place (spec US6,
 quickstart step 8).
 
-- [ ] T076 [P] [US6] Draw the original icon artwork (rising bars and a target line on a deep-blue tile) as SVG: `icon.svg`, `adaptive-foreground.svg` (art inside the 66 % safe zone), `adaptive-background.svg`, `monochrome.svg`, `splash.svg`, `splash-dark.svg` in `app/assets/icon-source/`
-- [ ] T077 [US6] Write `scripts/render_icons.py` (Python 3.11 + `cairosvg`, dev only) that renders `icon.png` 1024², `android-icon-foreground.png`, `android-icon-background.png`, `android-icon-monochrome.png` 1024², `splash-icon.png`, `splash-icon-dark.png` into `app/assets/`; run it and commit the PNGs
-- [ ] T078 [US6] Point `app/app.json` at the new assets (`icon`, `android.adaptiveIcon.foregroundImage` / `backgroundImage` / `monochromeImage` / `backgroundColor`, splash light and dark images) and keep `"name": "Stock Projections"`; add a test that every image path in `app/app.json` exists in `app/src/__tests__/app-config.test.ts`
+- [X] T076 [P] [US6] Draw the original icon artwork (rising bars and a target line on a deep-blue tile) as SVG: `icon.svg`, `adaptive-foreground.svg` (art inside the 66 % safe zone), `adaptive-background.svg`, `monochrome.svg`, `splash.svg`, `splash-dark.svg` in `app/assets/icon-source/`
+- [X] T077 [US6] Write `scripts/render_icons.py` (Python 3.11 + `cairosvg`, dev only) that renders `icon.png` 1024², `android-icon-foreground.png`, `android-icon-background.png`, `android-icon-monochrome.png` 1024², `splash-icon.png`, `splash-icon-dark.png` into `app/assets/`; run it and commit the PNGs
+- [X] T078 [US6] Point `app/app.json` at the new assets (`icon`, `android.adaptiveIcon.foregroundImage` / `backgroundImage` / `monochromeImage` / `backgroundColor`, splash light and dark images) and keep `"name": "Stock Projections"`; add a test that every image path in `app/app.json` exists in `app/src/__tests__/app-config.test.ts`
 
 **Checkpoint**: All six user stories are complete.
 
