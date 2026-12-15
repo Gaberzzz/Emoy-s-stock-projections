@@ -23,10 +23,11 @@ import {
   type AppData,
   type Lot,
   type Position,
+  type Preferences,
   type WhatIfSale,
 } from '../domain/types';
 import type { Repository } from '../storage/repository';
-import { reducer, type Action, type PositionPatch } from './reducer';
+import { reducer, type Action, type PositionPatch, type PreferencesPatch } from './reducer';
 
 export const SAVE_DEBOUNCE_MS = 400;
 
@@ -125,6 +126,15 @@ export function useAppState(): Ctx {
   const ctx = useContext(AppStateContext);
   if (!ctx) throw new Error('useAppState must be used inside AppStateProvider');
   return ctx;
+}
+
+export function usePreferences(): [Preferences, (patch: PreferencesPatch) => void] {
+  const { data, dispatch } = useAppState();
+  const set = useCallback(
+    (patch: PreferencesPatch) => dispatch({ type: 'setPreference', patch }),
+    [dispatch],
+  );
+  return [data.preferences, set];
 }
 
 export function usePosition(id: string): Position | undefined {

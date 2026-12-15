@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { examplePosition } from '../domain/examples';
-import { SCHEMA_VERSION } from '../domain/types';
+import { appDataOf } from '../domain/types';
 import type { ScreenProps } from '../navigation/types';
 import { renderScreen } from '../testing/renderScreen';
 import { AnalysesScreen } from '../screens/AnalysesScreen';
@@ -17,10 +17,7 @@ import { createRepository } from '../storage/repository';
  * every screen still works.
  */
 const NOW = '2026-11-27T10:00:00.000Z';
-const data = () => ({
-  schemaVersion: SCHEMA_VERSION,
-  positions: [examplePosition({ id: 'p1', now: NOW })],
-});
+const data = () => appDataOf([examplePosition({ id: 'p1', now: NOW })]);
 
 const originalFetch = globalThis.fetch;
 const originalXHR = globalThis.XMLHttpRequest;

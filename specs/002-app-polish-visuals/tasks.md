@@ -27,9 +27,9 @@ written and seen to fail before implementation, and the workbook reference fixtu
 
 **Purpose**: Dependencies and config every story needs
 
-- [ ] T001 Install `react-native-svg`, `expo-system-ui` and `expo-splash-screen` with `npx expo install` (recorded in `app/package.json`); add a Jest mock for `react-native-svg` if `jest-expo` does not already render it, in `app/jest.setup.ts`
-- [ ] T002 Set `"userInterfaceStyle": "automatic"` and add `expo-system-ui` to `plugins` in `app/app.json` (research R3)
-- [ ] T003 [P] Create the folders `app/src/theme/`, `app/src/charts/`, `app/src/catalog/`, `app/src/calc/formula/` each with an `index.ts` barrel, and confirm `npm run typecheck`, `npm run lint` and `npm test` are green before any change
+- [X] T001 Install `react-native-svg`, `expo-system-ui` and `expo-splash-screen` with `npx expo install` (recorded in `app/package.json`); add a Jest mock for `react-native-svg` if `jest-expo` does not already render it, in `app/jest.setup.ts`
+- [X] T002 Set `"userInterfaceStyle": "automatic"` and add `expo-system-ui` to `plugins` in `app/app.json` (research R3)
+- [X] T003 [P] Create the folders `app/src/theme/`, `app/src/charts/`, `app/src/catalog/`, `app/src/calc/formula/` each with an `index.ts` barrel, and confirm `npm run typecheck`, `npm run lint` and `npm test` are green before any change
 
 ---
 
@@ -39,13 +39,13 @@ written and seen to fail before implementation, and the workbook reference fixtu
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T004 Write failing tests for migration v1 → v2 per contracts/storage-schema-v2.md (stored v1 KEEL example + a position with sales loads as v2; every original field deep-equal; new fields equal the defaults for data-model.md AppData.preferences, AppData.customStocks, AppData.catalogLinkOverrides, AppData.formulaProfile, Position.stockRef and Position.formulaOverride) in `app/src/storage/__tests__/migration-v2.test.ts`
-- [ ] T005 Add the v2 types `Preferences`, `StockRef`, `CustomStock`, `StockIcon`, `FormulaProfile`, `FormulaKey` exactly as in data-model.md (Preferences.appearance, Preferences.positionSort, Preferences.analysisView, Preferences.reverseSteps, Preferences.reverseTsrs, StockRef.ticker, StockRef.id, CustomStock.*, StockIcon.*, FormulaProfile.*), set `SCHEMA_VERSION = 2`, add `DEFAULT_PREFERENCES` and extend `emptyAppData()` in `app/src/domain/types.ts`
-- [ ] T006 Implement `MIGRATIONS[1]` (v1 → v2) to pass T004 in `app/src/storage/repository.ts`
-- [ ] T007 Write failing tests, then extend `appDataProblem` to validate the v2 fields: data-model.md AppData.customStocks (count), AppData.catalogLinkOverrides (keys are catalog tickers once the catalog exists; until US3, any non-empty string), Position.stockRef (custom ids must exist), FormulaProfile.classThresholds (strictly increasing, > 0), FormulaProfile.revision (≥ 1) and Preferences.* (enum values), in `app/src/domain/__tests__/validatePosition-v2.test.ts` and `app/src/domain/validatePosition.ts`
-- [ ] T008 Write failing reducer tests, then add actions `setPreference` (any Preferences field) and make every input edit set Position.updatedAt (data-model.md Position.createdAt/updatedAt), in `app/src/state/__tests__/preferences-reducer.test.ts` and `app/src/state/reducer.ts`; expose `usePreferences()` from `app/src/state/AppState.tsx`
-- [ ] T009 Move `app/src/theme.ts` to `app/src/theme/palettes.ts` as a `light` palette (same token names and values, band colors included) and add `ThemeProvider` + `useTheme()` returning the active palette (light only for now) in `app/src/theme/ThemeProvider.tsx`; update all 16 imports of `../theme` and wrap the navigator in `app/App.tsx`. Existing tests must stay green
-- [ ] T010 [P] Write a failing test, then implement `useReducedMotion()` (wraps `AccessibilityInfo.isReduceMotionEnabled()` and its `reduceMotionChanged` event) and a `motion(ms)` helper that returns 0 when reduce motion is on, in `app/src/theme/__tests__/useReducedMotion.test.tsx` and `app/src/theme/motion.ts`
+- [X] T004 Write failing tests for migration v1 → v2 per contracts/storage-schema-v2.md (stored v1 KEEL example + a position with sales loads as v2; every original field deep-equal; new fields equal the defaults for data-model.md AppData.preferences, AppData.customStocks, AppData.catalogLinkOverrides, AppData.formulaProfile, Position.stockRef and Position.formulaOverride) in `app/src/storage/__tests__/migration-v2.test.ts`
+- [X] T005 Add the v2 types `Preferences`, `StockRef`, `CustomStock`, `StockIcon`, `FormulaProfile`, `FormulaKey` exactly as in data-model.md (Preferences.appearance, Preferences.positionSort, Preferences.analysisView, Preferences.reverseSteps, Preferences.reverseTsrs, StockRef.ticker, StockRef.id, CustomStock.*, StockIcon.*, FormulaProfile.*), set `SCHEMA_VERSION = 2`, add `DEFAULT_PREFERENCES` and extend `emptyAppData()` in `app/src/domain/types.ts`
+- [X] T006 Implement `MIGRATIONS[1]` (v1 → v2) to pass T004 in `app/src/storage/repository.ts`
+- [X] T007 Write failing tests, then extend `appDataProblem` to validate the v2 fields: data-model.md AppData.customStocks (count), AppData.catalogLinkOverrides (keys are catalog tickers once the catalog exists; until US3, any non-empty string), Position.stockRef (custom ids must exist), FormulaProfile.classThresholds (strictly increasing, > 0), FormulaProfile.revision (≥ 1) and Preferences.* (enum values), in `app/src/domain/__tests__/validatePosition-v2.test.ts` and `app/src/domain/validatePosition.ts`
+- [X] T008 Write failing reducer tests, then add actions `setPreference` (any Preferences field) and make every input edit set Position.updatedAt (data-model.md Position.createdAt/updatedAt), in `app/src/state/__tests__/preferences-reducer.test.ts` and `app/src/state/reducer.ts`; expose `usePreferences()` from `app/src/state/AppState.tsx`
+- [X] T009 Move `app/src/theme.ts` to `app/src/theme/palettes.ts` as a `light` palette (same token names and values, band colors included) and add `ThemeProvider` + `useTheme()` returning the active palette (light only for now) in `app/src/theme/ThemeProvider.tsx`; update all 16 imports of `../theme` and wrap the navigator in `app/App.tsx`. Existing tests must stay green
+- [X] T010 [P] Write a failing test, then implement `useReducedMotion()` (wraps `AccessibilityInfo.isReduceMotionEnabled()` and its `reduceMotionChanged` event) and a `motion(ms)` helper that returns 0 when reduce motion is on, in `app/src/theme/__tests__/useReducedMotion.test.tsx` and `app/src/theme/motion.ts`
 
 **Checkpoint**: Foundation ready. `npm test` is green, the app opens, and existing v1 data loads as v2.
 

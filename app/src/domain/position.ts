@@ -18,6 +18,8 @@ export function newPosition(args: {
     sales: [],
     createdAt: args.now,
     updatedAt: args.now,
+    stockRef: null,
+    formulaOverride: null,
   };
 }
 

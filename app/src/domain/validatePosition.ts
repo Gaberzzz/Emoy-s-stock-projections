@@ -15,7 +15,14 @@ import {
   validateSoldSteps,
   validateTargetSellRates,
 } from '../calc/validate';
-import type { AppData, Position } from './types';
+import { LIMITS, type AppData, type CustomStock, type Position } from './types';
+import {
+  customStockProblem,
+  formulaProfileProblem,
+  linkOverridesProblem,
+  preferencesProblem,
+  stockRefProblem,
+} from './validateV2';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const isStr = (v: unknown): v is string => typeof v === 'string';
@@ -27,7 +34,10 @@ function uniqueIds(items: { id: string }[]): boolean {
 }
 
 /** Returns a problem description, or null if the position is valid. */
-export function positionProblem(p: unknown): string | null {
+export function positionProblem(
+  p: unknown,
+  customStocks: readonly CustomStock[] = [],
+): string | null {
   if (!isObj(p)) return 'not an object';
   if (!isStr(p.id) || p.id === '') return 'missing id';
   if (!isStr(p.name) || validateName(p.name)) return 'invalid name';
@@ -61,6 +71,10 @@ export function positionProblem(p: unknown): string | null {
   if (!uniqueIds(p.sales as { id: string }[])) return 'duplicate sale ids';
   const typed = p as unknown as Position;
   if (findSaleConflict(typed.lots, typed.sales)) return 'sales exceed shares held';
+  const refProblem = stockRefProblem(p.stockRef ?? null, customStocks);
+  if (refProblem) return refProblem.includes('stockRef') ? refProblem : `stockRef: ${refProblem}`;
+  const fp = formulaProfileProblem(p.formulaOverride ?? null);
+  if (fp) return `formulaOverride: ${fp}`;
   return null;
 }
 
@@ -68,8 +82,23 @@ export function appDataProblem(d: unknown, schemaVersion: number): string | null
   if (!isObj(d)) return 'not an object';
   if (d.schemaVersion !== schemaVersion) return `schemaVersion ${String(d.schemaVersion)}`;
   if (!Array.isArray(d.positions)) return 'positions missing';
+  const pref = preferencesProblem(d.preferences);
+  if (pref) return pref;
+  if (!Array.isArray(d.customStocks)) return 'customStocks missing';
+  if (d.customStocks.length > LIMITS.customStocksMax) return 'too many custom stocks';
+  for (const [i, c] of (d.customStocks as unknown[]).entries()) {
+    const problem = customStockProblem(c);
+    if (problem) return `customStocks[${i}]: ${problem}`;
+  }
+  if (!uniqueIds(d.customStocks as { id: string }[])) return 'duplicate custom stock ids';
+  const lo = linkOverridesProblem(d.catalogLinkOverrides);
+  if (lo) return lo;
+  const fp = formulaProfileProblem(d.formulaProfile ?? null);
+  if (fp) return `formulaProfile: ${fp}`;
+  if (d.formulaProfile === undefined) return 'formulaProfile missing';
+  const stocks = d.customStocks as CustomStock[];
   for (const [i, p] of (d.positions as unknown[]).entries()) {
-    const problem = positionProblem(p);
+    const problem = positionProblem(p, stocks);
     if (problem) return `positions[${i}]: ${problem}`;
   }
   if (!uniqueIds(d.positions as { id: string }[])) return 'duplicate position ids';

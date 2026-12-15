@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { newPosition } from '../../domain/position';
-import { SCHEMA_VERSION, type AppData } from '../../domain/types';
+import { emptyAppData, type AppData } from '../../domain/types';
 import { autoConfirmAlerts, renderScreen } from '../../testing/renderScreen';
 import { AnalysesScreen } from '../AnalysesScreen';
 import { SalesScreen } from '../SalesScreen';
@@ -9,7 +9,7 @@ const NOW = '2026-11-27T10:00:00.000Z';
 
 function recoveryData(): AppData {
   return {
-    schemaVersion: SCHEMA_VERSION,
+    ...emptyAppData(),
     positions: [
       {
         ...newPosition({ id: 'p1', now: NOW, name: 'KEEL' }),

@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { useEffect } from 'react';
 import { Text } from 'react-native';
 import { examplePosition } from '../../domain/examples';
-import { SCHEMA_VERSION } from '../../domain/types';
+import { appDataOf } from '../../domain/types';
 import { STORAGE_KEY, createRepository } from '../../storage/repository';
 import { AppStateProvider, SAVE_DEBOUNCE_MS, useActions, useAppState } from '../AppState';
 
@@ -30,10 +30,7 @@ describe('AppStateProvider persistence (SC-005)', () => {
   it('hydrates saved positions on start', async () => {
     await AsyncStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({
-        schemaVersion: SCHEMA_VERSION,
-        positions: [examplePosition({ id: 'p1', now: NOW })],
-      }),
+      JSON.stringify(appDataOf([examplePosition({ id: 'p1', now: NOW })])),
     );
     await render(
       <AppStateProvider repository={createRepository(AsyncStorage)}>

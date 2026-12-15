@@ -1,14 +1,11 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { examplePosition } from '../../domain/examples';
-import { SCHEMA_VERSION } from '../../domain/types';
+import { appDataOf } from '../../domain/types';
 import { renderScreen } from '../../testing/renderScreen';
 import { PositionEditorScreen } from '../PositionEditorScreen';
 
 const NOW = '2026-11-27T10:00:00.000Z';
-const data = () => ({
-  schemaVersion: SCHEMA_VERSION,
-  positions: [examplePosition({ id: 'p1', now: NOW })],
-});
+const data = () => appDataOf([examplePosition({ id: 'p1', now: NOW })]);
 
 async function setup() {
   return renderScreen(PositionEditorScreen, 'PositionEditor', { positionId: 'p1' }, data());

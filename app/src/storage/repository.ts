@@ -3,7 +3,7 @@
  * Nothing here talks to the network; data never leaves the device (FR-014).
  */
 import { appDataProblem } from '../domain/validatePosition';
-import { SCHEMA_VERSION, emptyAppData, type AppData } from '../domain/types';
+import { SCHEMA_VERSION, defaultPreferences, emptyAppData, type AppData } from '../domain/types';
 
 export const STORAGE_KEY = 'emoy.appData';
 
@@ -27,8 +27,33 @@ export interface Repository {
   save(data: AppData): Promise<void>;
 }
 
-/** No shape changes yet; add `{ 1: (raw) => … }` when schemaVersion 2 is introduced. */
-export const MIGRATIONS: Migrations = {};
+/**
+ * v1 → v2 (specs/002-app-polish-visuals/contracts/storage-schema-v2.md): adds preferences,
+ * custom stocks, catalog link overrides and formula profiles, leaving every v1 field untouched.
+ */
+function migrateV1toV2(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null) return raw;
+  const doc = raw as { positions?: unknown };
+  const positions = Array.isArray(doc.positions)
+    ? doc.positions.map((p: unknown) =>
+        typeof p === 'object' && p !== null
+          ? { ...(p as object), stockRef: null, formulaOverride: null }
+          : p,
+      )
+    : doc.positions;
+  return {
+    ...doc,
+    schemaVersion: 2,
+    positions,
+    preferences: defaultPreferences(),
+    customStocks: [],
+    catalogLinkOverrides: {},
+    formulaProfile: null,
+  };
+}
+
+/** Migrations keyed by the version they upgrade from. */
+export const MIGRATIONS: Migrations = { 1: migrateV1toV2 };
 
 function migrate(raw: unknown, migrations: Migrations): unknown {
   let current = raw;

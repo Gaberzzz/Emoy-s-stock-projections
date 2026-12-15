@@ -3,7 +3,16 @@
  * validate first and show the message, so the reducer is only a safety net.
  */
 import { sortedUnique } from '../domain/position';
-import type { AppData, Lot, Position, Sale } from '../domain/types';
+import type {
+  AnalysisKey,
+  AnalysisView,
+  AppData,
+  Lot,
+  Position,
+  Preferences,
+  Sale,
+} from '../domain/types';
+import { preferencesProblem } from '../domain/validateV2';
 import {
   validateCapitalNote,
   validateLotCount,
@@ -20,8 +29,14 @@ export type PositionPatch = Partial<
   Pick<Position, 'name' | 'capitalNote' | 'targetSellRates' | 'soldSteps' | 'profitZoneThreshold'>
 >;
 
+/** A partial preferences change; `analysisView` may name just the analyses that change. */
+export type PreferencesPatch = Partial<Omit<Preferences, 'analysisView'>> & {
+  analysisView?: Partial<Record<AnalysisKey, AnalysisView>>;
+};
+
 export type Action =
   | { type: 'hydrate'; data: AppData }
+  | { type: 'setPreference'; patch: PreferencesPatch }
   | { type: 'addPosition'; position: Position }
   | { type: 'updatePosition'; id: string; now: string; patch: PositionPatch }
   | { type: 'duplicatePosition'; id: string; newId: string; now: string }
@@ -74,6 +89,17 @@ export function reducer(state: AppData, action: Action): AppData {
   switch (action.type) {
     case 'hydrate':
       return action.data;
+
+    case 'setPreference': {
+      const { analysisView, ...rest } = action.patch;
+      const next: Preferences = {
+        ...state.preferences,
+        ...rest,
+        analysisView: { ...state.preferences.analysisView, ...analysisView },
+      };
+      if (preferencesProblem(next)) return state;
+      return { ...state, preferences: next };
+    }
 
     case 'addPosition':
       if (validateName(action.position.name) !== null) return state;

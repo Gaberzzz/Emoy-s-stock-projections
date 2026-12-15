@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { examplePosition } from '../../domain/examples';
-import { SCHEMA_VERSION, type Position } from '../../domain/types';
+import { appDataOf, type Position } from '../../domain/types';
 import { renderScreen } from '../../testing/renderScreen';
 import { AnalysesScreen } from '../AnalysesScreen';
 
@@ -11,7 +11,7 @@ function setup(position: Position = examplePosition({ id: 'p1', now: NOW }), wha
     AnalysesScreen,
     'Analyses',
     { positionId: position.id, whatIf },
-    { schemaVersion: SCHEMA_VERSION, positions: [position] },
+    appDataOf([position]),
   );
 }
 
