@@ -158,16 +158,16 @@ quickstart step 6).
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T055 [P] [US4] Failing tests for `sortPositions` per research R7: each data-model.md Preferences.positionSort field and direction; KEEL / ABC / MBT by name A–Z → ABC, KEEL, MBT; NE 500 / 1,800 / 90 desc → 1,800, 500, 90; ties by name then id; invalid positions last, in `app/src/domain/__tests__/sort.test.ts`
-- [ ] T056 [P] [US4] Failing tests for `orderForDisplay` (reverseSteps / reverseTsrs reverse rows / columns of every table and projection; values unchanged) in `app/src/calc/__tests__/view.test.ts`
-- [ ] T057 [P] [US4] Failing screen tests: Sort sheet changes the list order and persists Preferences.positionSort; reverse toggles on Analyses persist Preferences.reverseSteps and Preferences.reverseTsrs and affect both table and chart, in `app/src/screens/__tests__/Sorting.test.tsx`
+- [X] T055 [P] [US4] Failing tests for `sortPositions` per research R7: each data-model.md Preferences.positionSort field and direction; KEEL / ABC / MBT by name A–Z → ABC, KEEL, MBT; NE 500 / 1,800 / 90 desc → 1,800, 500, 90; ties by name then id; invalid positions last, in `app/src/domain/__tests__/sort.test.ts`
+- [X] T056 [P] [US4] Failing tests for `orderForDisplay` (reverseSteps / reverseTsrs reverse rows / columns of every table and projection; values unchanged) in `app/src/calc/__tests__/view.test.ts`
+- [X] T057 [P] [US4] Failing screen tests: Sort sheet changes the list order and persists Preferences.positionSort; reverse toggles on Analyses persist Preferences.reverseSteps and Preferences.reverseTsrs and affect both table and chart, in `app/src/screens/__tests__/Sorting.test.tsx`
 
 ### Implementation for User Story 4
 
-- [ ] T058 [P] [US4] Implement `sortPositions` in `app/src/domain/sort.ts` (pass T055)
-- [ ] T059 [P] [US4] Implement `orderForDisplay` in `app/src/calc/view.ts` and export it from `app/src/calc/index.ts` (pass T056)
-- [ ] T060 [US4] Create `SortSheet` in `app/src/components/SortSheet.tsx`; add a Sort header button and apply `sortPositions` in `app/src/screens/PositionsListScreen.tsx`
-- [ ] T061 [US4] Add reverse-rows / reverse-columns toggles to `app/src/screens/AnalysesScreen.tsx` and apply `orderForDisplay` before passing results to tables and chart views (pass T057)
+- [X] T058 [P] [US4] Implement `sortPositions` in `app/src/domain/sort.ts` (pass T055)
+- [X] T059 [P] [US4] Implement `orderForDisplay` in `app/src/calc/view.ts` and export it from `app/src/calc/index.ts` (pass T056)
+- [X] T060 [US4] Create `SortSheet` in `app/src/components/SortSheet.tsx`; add a Sort header button and apply `sortPositions` in `app/src/screens/PositionsListScreen.tsx`
+- [X] T061 [US4] Add reverse-rows / reverse-columns toggles to `app/src/screens/AnalysesScreen.tsx` and apply `orderForDisplay` before passing results to tables and chart views (pass T057)
 
 **Checkpoint**: Sorting works and is remembered.
 

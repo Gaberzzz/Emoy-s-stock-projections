@@ -1,17 +1,19 @@
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { Alert, LayoutAnimation, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../components/Text';
 import { validateName } from '../calc/validate';
 import { IconButton } from '../components/IconButton';
 import { NumberField } from '../components/NumberField';
 import { OverflowMenu } from '../components/OverflowMenu';
+import { SortSheet } from '../components/SortSheet';
 import { StockBadge } from '../components/StockBadge';
 import { Banner, Button, Card } from '../components/ui';
 import { safeCalculate } from '../domain/helpers';
+import { sortLabel, sortPositions } from '../domain/sort';
 import type { Position } from '../domain/types';
 import { formatMoney, formatShares } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
-import { useActions, useAppState, useStock } from '../state/AppState';
+import { useActions, useAppState, usePreferences, useStock } from '../state/AppState';
 import { makeStyles, space, useReducedMotion } from '../theme';
 
 function PositionRow({
@@ -74,15 +76,28 @@ export function PositionsListScreen({ navigation }: ScreenProps<'PositionsList'>
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
   const reduced = useReducedMotion();
+  const [prefs, setPrefs] = usePreferences();
+  const [sortOpen, setSortOpen] = useState(false);
+  const sorted = useMemo(
+    () => sortPositions(data.positions, prefs.positionSort),
+    [data.positions, prefs.positionSort],
+  );
 
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <IconButton
-          icon="settings-outline"
-          label="Settings"
-          onPress={() => navigation.navigate('Settings')}
-        />
+        <View style={{ flexDirection: 'row' }}>
+          <IconButton
+            icon="swap-vertical-outline"
+            label="Sort positions"
+            onPress={() => setSortOpen(true)}
+          />
+          <IconButton
+            icon="settings-outline"
+            label="Settings"
+            onPress={() => navigation.navigate('Settings')}
+          />
+        </View>
       ),
     });
   }, [navigation]);
@@ -139,7 +154,17 @@ export function PositionsListScreen({ navigation }: ScreenProps<'PositionsList'>
         </Card>
       ) : null}
 
-      {data.positions.map((p) => (
+      {sorted.length > 1 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Sorted by ${sortLabel(prefs.positionSort)}. Change sort`}
+          onPress={() => setSortOpen(true)}
+        >
+          <Text style={styles.sortNote}>{`Sorted: ${sortLabel(prefs.positionSort)}`}</Text>
+        </Pressable>
+      ) : null}
+
+      {sorted.map((p) => (
         <PositionRow
           key={p.id}
           position={p}
@@ -168,6 +193,15 @@ export function PositionsListScreen({ navigation }: ScreenProps<'PositionsList'>
         />
         <Button title="Create position" onPress={create} />
       </Card>
+      <SortSheet
+        visible={sortOpen}
+        value={prefs.positionSort}
+        onClose={() => setSortOpen(false)}
+        onChange={(positionSort) => {
+          animateList();
+          setPrefs({ positionSort });
+        }}
+      />
       <Pressable onPress={() => navigation.navigate('FormulaInfo')} accessibilityRole="link">
         <Text style={styles.link}>How the numbers are calculated</Text>
       </Pressable>
@@ -185,5 +219,6 @@ const useStyles = makeStyles((t) => ({
   summary: { fontSize: 15, color: t.colors.text, marginVertical: space.sm },
   text: { fontSize: 16, color: t.colors.text, fontWeight: '600' },
   muted: { color: t.colors.muted, fontSize: 13 },
+  sortNote: { color: t.colors.muted, fontSize: 13, marginBottom: space.sm },
   link: { color: t.colors.primary, fontWeight: '600', textAlign: 'center', padding: space.md },
 }));

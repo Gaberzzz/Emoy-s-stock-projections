@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../components/Text';
 import type { CalcResult } from '../calc/types';
+import { orderForDisplay } from '../calc/view';
 import {
   FAILED_MESSAGE,
   OFFLINE_MESSAGE,
@@ -71,6 +72,37 @@ function LiveChartLink({ stock }: { stock: ResolvedStock }) {
           {message}
         </Text>
       ) : null}
+    </View>
+  );
+}
+
+/** Reverse the order of % sold rows and/or TSR columns (002 FR-012); saved in preferences. */
+function ReverseToggles({ showSteps }: { showSteps: boolean }) {
+  const styles = useStyles();
+  const [prefs, setPrefs] = usePreferences();
+  const items = [
+    ...(showSteps
+      ? [{ key: 'reverseSteps' as const, label: 'Reverse % sold rows', short: '% sold ↕' }]
+      : []),
+    { key: 'reverseTsrs' as const, label: 'Reverse TSR columns', short: 'TSR ⇄' },
+  ];
+  return (
+    <View style={styles.reverseRow}>
+      {items.map((i) => {
+        const on = prefs[i.key];
+        return (
+          <Pressable
+            key={i.key}
+            accessibilityRole="switch"
+            accessibilityLabel={i.label}
+            accessibilityState={{ checked: on }}
+            onPress={() => setPrefs({ [i.key]: !on })}
+            style={[styles.reverseChip, on && styles.reverseChipOn]}
+          >
+            <Text style={[styles.reverseText, on && styles.reverseTextOn]}>{i.short}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -173,6 +205,10 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
       </Card>
     );
   } else {
+    const shown = orderForDisplay(result, {
+      reverseSteps: prefs.reverseSteps,
+      reverseTsrs: prefs.reverseTsrs,
+    });
     body = (
       <>
         <SummaryCard result={result} stock={stock} />
@@ -190,21 +226,24 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
             </Pressable>
           ))}
         </View>
-        {!(tab === 'Classification' && result.status === 'HOUSE_MONEY') ? (
-          <ViewToggle
-            value={view}
-            onChange={(v) => setPrefs({ analysisView: { [TAB_KEY[tab]]: v } })}
-          />
-        ) : null}
+        <View style={styles.controls}>
+          <ReverseToggles showSteps={tab !== 'Projection'} />
+          {!(tab === 'Classification' && result.status === 'HOUSE_MONEY') ? (
+            <ViewToggle
+              value={view}
+              onChange={(v) => setPrefs({ analysisView: { [TAB_KEY[tab]]: v } })}
+            />
+          ) : null}
+        </View>
         <FadeIn key={tab}>
           {tab === 'Projection' ? (
-            <ProjectionTab result={result} position={position} view={view} />
+            <ProjectionTab result={shown} position={position} view={view} />
           ) : null}
-          {tab === 'Liquidation' ? <LiquidationTab result={result} view={view} /> : null}
-          {tab === 'Classification' ? <ClassificationTab result={result} view={view} /> : null}
+          {tab === 'Liquidation' ? <LiquidationTab result={shown} view={view} /> : null}
+          {tab === 'Classification' ? <ClassificationTab result={shown} view={view} /> : null}
           {tab === 'To Play' ? (
             <ToPlayTab
-              result={result}
+              result={shown}
               profitZoneThreshold={position.profitZoneThreshold}
               view={view}
             />
@@ -253,6 +292,26 @@ const useStyles = makeStyles((t) => ({
   tabActive: { backgroundColor: t.colors.card },
   tabText: { fontSize: 13, color: t.colors.muted, fontWeight: '600', textAlign: 'center' },
   tabTextActive: { color: t.colors.text },
+  controls: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    flexWrap: 'wrap',
+    gap: space.sm,
+  },
+  reverseRow: { flexDirection: 'row', gap: space.xs, marginBottom: space.sm },
+  reverseChip: {
+    minHeight: 44,
+    paddingHorizontal: space.md,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: t.colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reverseChipOn: { backgroundColor: t.colors.surfaceAlt, borderColor: t.colors.primary },
+  reverseText: { color: t.colors.muted, fontWeight: '600', fontSize: 13 },
+  reverseTextOn: { color: t.colors.text },
   live: {
     paddingBottom: space.md,
     marginBottom: space.md,
