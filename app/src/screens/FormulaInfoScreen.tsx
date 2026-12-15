@@ -1,10 +1,11 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Text } from '../components/Text';
 import { CALC_VERSION } from '../calc/version';
 import { BandChip } from '../components/BandChip';
 import { DISCLAIMER_TEXT } from '../components/Disclaimer';
 import { Card } from '../components/ui';
 import { CLASS_BANDS, PLAY_BANDS, bandRule } from '../domain/bandText';
-import { colors, space } from '../theme';
+import { makeStyles, space } from '../theme';
 
 const FORMULAS: [string, string][] = [
   ['Total shares', 'TS = Σ shares bought − Σ shares sold'],
@@ -20,6 +21,7 @@ const FORMULAS: [string, string][] = [
 ];
 
 export function FormulaInfoScreen() {
+  const styles = useStyles();
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Card title="Formulas">
@@ -65,11 +67,11 @@ export function FormulaInfoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
+const useStyles = makeStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.bg },
   content: { padding: space.lg },
   formula: { marginBottom: space.md, gap: space.xs },
-  name: { fontWeight: '700', color: colors.text },
-  text: { color: colors.text, fontSize: 15 },
-  muted: { color: colors.muted, fontSize: 13, marginTop: space.sm },
-});
+  name: { fontWeight: '700', color: t.colors.text },
+  text: { color: t.colors.text, fontSize: 15 },
+  muted: { color: t.colors.muted, fontSize: 13, marginTop: space.sm },
+}));

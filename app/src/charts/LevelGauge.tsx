@@ -1,7 +1,8 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../components/Text';
 import { BAND_LABEL } from '../domain/bandText';
 import { round2 } from '../format/format';
-import { makeStyles, space, useTheme, type Band } from '../theme';
+import { makeStyles, space, type Band, useTheme } from '../theme';
 
 /** Which band a value falls in: the number of thresholds it reaches (same rule as the engine). */
 export function bandIndex(value: number, thresholds: readonly number[]): number {

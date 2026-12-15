@@ -94,24 +94,24 @@ screen offers the same action twice (spec US2, quickstart steps 2–4).
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T025 [P] [US2] Failing contrast test: every text/background token pair and every band chip in both `light` and `dark` palettes is ≥ 4.5:1 (WCAG formula), in `app/src/theme/__tests__/contrast.test.ts`
-- [ ] T026 [P] [US2] Failing tests: appearance `system` follows a mocked `useColorScheme`, `light`/`dark` override it and call `Appearance.setColorScheme('light'|'dark'|'auto')`; the choice persists (data-model.md Preferences.appearance), in `app/src/theme/__tests__/appearance.test.tsx`
-- [ ] T027 [P] [US2] Failing screen tests for contracts/ui-navigation.md: Positions list rows have one "More actions for <name>" menu (Edit, Duplicate, Delete) and no inline buttons; "Add example (KEEL)" only when the list is empty; Analyses has Edit and Sales only as header buttons; the empty state has a single "Add a lot" button, in `app/src/screens/__tests__/OnePlacePerAction.test.tsx` (update `PositionsListScreen.test.tsx` and `AnalysesScreen.test.tsx` where they press the old buttons)
-- [ ] T028 [P] [US2] Failing test: Settings screen shows Appearance (Match phone / Light / Dark) and About (app version, `CALC_VERSION`), in `app/src/screens/__tests__/SettingsScreen.test.tsx`
+- [X] T025 [P] [US2] Failing contrast test: every text/background token pair and every band chip in both `light` and `dark` palettes is ≥ 4.5:1 (WCAG formula), in `app/src/theme/__tests__/contrast.test.ts`
+- [X] T026 [P] [US2] Failing tests: appearance `system` follows a mocked `useColorScheme`, `light`/`dark` override it and call `Appearance.setColorScheme('light'|'dark'|'auto')`; the choice persists (data-model.md Preferences.appearance), in `app/src/theme/__tests__/appearance.test.tsx`
+- [X] T027 [P] [US2] Failing screen tests for contracts/ui-navigation.md: Positions list rows have one "More actions for <name>" menu (Edit, Duplicate, Delete) and no inline buttons; "Add example (KEEL)" only when the list is empty; Analyses has Edit and Sales only as header buttons; the empty state has a single "Add a lot" button, in `app/src/screens/__tests__/OnePlacePerAction.test.tsx` (update `PositionsListScreen.test.tsx` and `AnalysesScreen.test.tsx` where they press the old buttons)
+- [X] T028 [P] [US2] Failing test: Settings screen shows Appearance (Match phone / Light / Dark) and About (app version, `CALC_VERSION`), in `app/src/screens/__tests__/SettingsScreen.test.tsx`
 
 ### Implementation for User Story 2
 
-- [ ] T029 [US2] Add the `dark` palette (same tokens, darker band tints with light text) in `app/src/theme/palettes.ts` and a `contrastRatio()` util in `app/src/theme/contrast.ts` (pass T025)
-- [ ] T030 [US2] Make `ThemeProvider` resolve the palette from Preferences.appearance + `useColorScheme()`, call `Appearance.setColorScheme`, and theme React Navigation's container and headers, in `app/src/theme/ThemeProvider.tsx` and `app/src/navigation/RootNavigator.tsx` (pass T026)
-- [ ] T031 [US2] Install `expo-font` and `@expo-google-fonts/inter` with `npx expo install`; load Inter 400/500/600/700 with `useFonts` and keep the splash up until loaded (`expo-splash-screen` `preventAutoHideAsync` / `hideAsync`) in `app/App.tsx` (research R4)
-- [ ] T032 [US2] Add the type scale (title, heading, body, caption, number with `fontVariant: ['tabular-nums']`) in `app/src/theme/typography.ts` and a themed `Text` component with `variant` in `app/src/components/Text.tsx`
-- [ ] T033 [US2] Replace hard-coded colors and font styles with `useTheme()` + `Text` in `app/src/components/ui.tsx`, `BandChip.tsx`, `MoneyText.tsx`, `ResultGrid.tsx`, `NumberField.tsx`, `Disclaimer.tsx`
-- [ ] T034 [US2] Apply the same to the screens: `app/src/screens/PositionsListScreen.tsx`, `PositionEditorScreen.tsx`, `AnalysesScreen.tsx`, `SalesScreen.tsx`, `FormulaInfoScreen.tsx` and `app/src/screens/analyses/*`, plus the chart components in `app/src/charts/*`
-- [ ] T035 [P] [US2] Create `IconButton` (≥ 44 pt, required accessibility label) and `OverflowMenu` (bottom sheet / action sheet) in `app/src/components/IconButton.tsx` and `app/src/components/OverflowMenu.tsx`
-- [ ] T036 [US2] Remove duplicated actions per contracts/ui-navigation.md and research R6: row "⋯" menu and empty-state-only example button in `app/src/screens/PositionsListScreen.tsx`; header Edit / Sales icons and a single empty-state action in `app/src/screens/AnalysesScreen.tsx` (pass T027)
-- [ ] T037 [US2] Create `SettingsScreen` (Appearance, About) and a gear header button on the positions list; register the route in `app/src/navigation/types.ts` and `app/src/navigation/RootNavigator.tsx`, screen in `app/src/screens/SettingsScreen.tsx` (pass T028)
-- [ ] T038 [US2] Add motion: tab-content cross-fade (150–200 ms) in `app/src/screens/AnalysesScreen.tsx` and `LayoutAnimation` on list changes in `app/src/screens/PositionsListScreen.tsx`, both through `motion()` so reduce-motion turns them off
-- [ ] T039 [US2] Add the dark splash (`expo-splash-screen` plugin with `dark.backgroundColor`) in `app/app.json`
+- [X] T029 [US2] Add the `dark` palette (same tokens, darker band tints with light text) in `app/src/theme/palettes.ts` and a `contrastRatio()` util in `app/src/theme/contrast.ts` (pass T025)
+- [X] T030 [US2] Make `ThemeProvider` resolve the palette from Preferences.appearance + `useColorScheme()`, call `Appearance.setColorScheme`, and theme React Navigation's container and headers, in `app/src/theme/ThemeProvider.tsx` and `app/src/navigation/RootNavigator.tsx` (pass T026)
+- [X] T031 [US2] Install `expo-font` and `@expo-google-fonts/inter` with `npx expo install`; load Inter 400/500/600/700 with `useFonts` and keep the splash up until loaded (`expo-splash-screen` `preventAutoHideAsync` / `hideAsync`) in `app/App.tsx` (research R4)
+- [X] T032 [US2] Add the type scale (title, heading, body, caption, number with `fontVariant: ['tabular-nums']`) in `app/src/theme/typography.ts` and a themed `Text` component with `variant` in `app/src/components/Text.tsx`
+- [X] T033 [US2] Replace hard-coded colors and font styles with `useTheme()` + `Text` in `app/src/components/ui.tsx`, `BandChip.tsx`, `MoneyText.tsx`, `ResultGrid.tsx`, `NumberField.tsx`, `Disclaimer.tsx`
+- [X] T034 [US2] Apply the same to the screens: `app/src/screens/PositionsListScreen.tsx`, `PositionEditorScreen.tsx`, `AnalysesScreen.tsx`, `SalesScreen.tsx`, `FormulaInfoScreen.tsx` and `app/src/screens/analyses/*`, plus the chart components in `app/src/charts/*`
+- [X] T035 [P] [US2] Create `IconButton` (≥ 44 pt, required accessibility label) and `OverflowMenu` (bottom sheet / action sheet) in `app/src/components/IconButton.tsx` and `app/src/components/OverflowMenu.tsx`
+- [X] T036 [US2] Remove duplicated actions per contracts/ui-navigation.md and research R6: row "⋯" menu and empty-state-only example button in `app/src/screens/PositionsListScreen.tsx`; header Edit / Sales icons and a single empty-state action in `app/src/screens/AnalysesScreen.tsx` (pass T027)
+- [X] T037 [US2] Create `SettingsScreen` (Appearance, About) and a gear header button on the positions list; register the route in `app/src/navigation/types.ts` and `app/src/navigation/RootNavigator.tsx`, screen in `app/src/screens/SettingsScreen.tsx` (pass T028)
+- [X] T038 [US2] Add motion: tab-content cross-fade (150–200 ms) in `app/src/screens/AnalysesScreen.tsx` and `LayoutAnimation` on list changes in `app/src/screens/PositionsListScreen.tsx`, both through `motion()` so reduce-motion turns them off
+- [X] T039 [US2] Add the dark splash (`expo-splash-screen` plugin with `dark.backgroundColor`) in `app/app.json`
 
 **Checkpoint**: US1 + US2 deliver the P1 scope: charts, light/dark, new type, cleaner actions.
 

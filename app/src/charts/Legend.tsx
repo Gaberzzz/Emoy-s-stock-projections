@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../components/Text';
 import { makeStyles, space } from '../theme';
 
 /** Legend rows: a coloured key beside text in the text colour (text never wears the series colour). */

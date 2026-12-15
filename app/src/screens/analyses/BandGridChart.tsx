@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
+
+import { Text } from '../../components/Text';
 import { HeatGrid } from '../../charts/HeatGrid';
 import { LevelGauge } from '../../charts/LevelGauge';
 import { BAND_LABEL } from '../../domain/bandText';

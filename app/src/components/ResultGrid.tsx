@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { formatPercent, formatPrice } from '../format/format';
-import { colors, space } from '../theme';
+import { makeStyles, space } from '../theme';
 
 interface Props {
   steps: number[];
@@ -20,6 +21,7 @@ const CELL_W = 112;
  * horizontally, so each cell stays readable on a phone without zooming (SC-004).
  */
 export function ResultGrid({ steps, tsrs, renderCell, describeCell, cellHeight = 44 }: Props) {
+  const styles = useStyles();
   return (
     <View style={styles.wrap}>
       <View style={{ width: STEP_COL }}>
@@ -63,31 +65,36 @@ export function ResultGrid({ steps, tsrs, renderCell, describeCell, cellHeight =
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: 8, overflow: 'hidden' },
+const useStyles = makeStyles((t) => ({
+  wrap: {
+    flexDirection: 'row',
+    backgroundColor: t.colors.card,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
   rowFlex: { flexDirection: 'row' },
   header: {
     justifyContent: 'center',
     paddingHorizontal: space.sm,
     backgroundColor: '#EEF1F5',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderColor: t.colors.border,
   },
-  headerText: { fontWeight: '700', fontSize: 13, color: colors.text },
+  headerText: { fontWeight: '700', fontSize: 13, color: t.colors.text },
   stepCell: {
     justifyContent: 'center',
     paddingHorizontal: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderColor: t.colors.border,
     backgroundColor: '#F6F7F9',
   },
-  stepText: { fontWeight: '600', fontSize: 14, color: colors.text },
+  stepText: { fontWeight: '600', fontSize: 14, color: t.colors.text },
   cell: {
     justifyContent: 'center',
     paddingHorizontal: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderLeftWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderColor: t.colors.border,
     gap: 2,
   },
-});
+}));

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, space } from '../theme';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
+import { makeStyles, space, useTheme } from '../theme';
 
 export function Button({
   title,
@@ -15,6 +16,8 @@ export function Button({
   disabled?: boolean;
   accessibilityLabel?: string;
 }) {
+  const t = useTheme();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -33,8 +36,8 @@ export function Button({
       <Text
         style={[
           styles.btnText,
-          kind === 'primary' ? { color: colors.primaryText } : { color: colors.primary },
-          kind === 'danger' && { color: colors.danger },
+          kind === 'primary' ? { color: t.colors.primaryText } : { color: t.colors.primary },
+          kind === 'danger' && { color: t.colors.danger },
         ]}
       >
         {title}
@@ -44,6 +47,7 @@ export function Button({
 }
 
 export function Card({ children, title }: { children: ReactNode; title?: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       {title ? (
@@ -57,10 +61,12 @@ export function Card({ children, title }: { children: ReactNode; title?: string 
 }
 
 export function Row({ children }: { children: ReactNode }) {
+  const styles = useStyles();
   return <View style={styles.row}>{children}</View>;
 }
 
 export function KeyValue({ label, children }: { label: string; children: ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.kv}>
       <Text style={styles.kvLabel}>{label}</Text>
@@ -70,6 +76,7 @@ export function KeyValue({ label, children }: { label: string; children: ReactNo
 }
 
 export function Banner({ children }: { children: ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.banner} accessibilityRole="alert">
       <Text style={styles.bannerText}>{children}</Text>
@@ -77,7 +84,7 @@ export function Banner({ children }: { children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((t) => ({
   btn: {
     paddingHorizontal: space.md,
     paddingVertical: 10,
@@ -86,28 +93,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 44,
   },
-  primary: { backgroundColor: colors.primary },
-  secondary: { borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.card },
-  dangerBtn: { borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.card },
+  primary: { backgroundColor: t.colors.primary },
+  secondary: { borderWidth: 1, borderColor: t.colors.primary, backgroundColor: t.colors.card },
+  dangerBtn: { borderWidth: 1, borderColor: t.colors.danger, backgroundColor: t.colors.card },
   btnText: { fontSize: 15, fontWeight: '600' },
   card: {
-    backgroundColor: colors.card,
+    backgroundColor: t.colors.card,
     borderRadius: 12,
     padding: space.lg,
     marginBottom: space.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderColor: t.colors.border,
   },
-  cardTitle: { fontSize: 17, fontWeight: '700', marginBottom: space.sm, color: colors.text },
+  cardTitle: { fontSize: 17, fontWeight: '700', marginBottom: space.sm, color: t.colors.text },
   row: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', flexWrap: 'wrap' },
   kv: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3 },
-  kvLabel: { color: colors.muted, fontSize: 15 },
-  kvValue: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  kvLabel: { color: t.colors.muted, fontSize: 15 },
+  kvValue: { color: t.colors.text, fontSize: 15, fontWeight: '600' },
   banner: {
-    backgroundColor: colors.banner,
+    backgroundColor: t.colors.banner,
     padding: space.md,
     borderRadius: 8,
     marginBottom: space.md,
   },
-  bannerText: { color: colors.text, fontSize: 14 },
-});
+  bannerText: { color: t.colors.text, fontSize: 14 },
+}));

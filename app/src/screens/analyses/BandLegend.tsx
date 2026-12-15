@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../components/Text';
 import type { ClassBand, PlayBand } from '../../calc/types';
 import { BandChip } from '../../components/BandChip';
 import { bandRule } from '../../domain/bandText';
-import { colors, space } from '../../theme';
+import { makeStyles, space } from '../../theme';
 
 /** Tappable legend: tapping a band shows its rule in plain language (US2 scenario 4). */
 export function BandLegend({
@@ -13,6 +14,7 @@ export function BandLegend({
   bands: (ClassBand | PlayBand)[];
   profitZoneThreshold?: number;
 }) {
+  const styles = useStyles();
   const [selected, setSelected] = useState<ClassBand | PlayBand | null>(null);
   return (
     <View style={styles.wrap}>
@@ -31,15 +33,15 @@ export function BandLegend({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((t) => ({
   wrap: { marginTop: space.lg, gap: space.sm },
-  title: { fontWeight: '600', color: colors.text },
+  title: { fontWeight: '600', color: t.colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   rule: {
-    color: colors.text,
+    color: t.colors.text,
     fontSize: 14,
-    backgroundColor: colors.card,
+    backgroundColor: t.colors.card,
     padding: space.md,
     borderRadius: 8,
   },
-});
+}));

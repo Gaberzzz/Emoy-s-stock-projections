@@ -1,16 +1,19 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../components/Text';
 import type { CalcResult } from '../calc/types';
 import { Donut } from '../charts/Donut';
 import { Disclaimer } from '../components/Disclaimer';
 import { ViewToggle } from '../components/ViewToggle';
-import { Banner, Button, Card, KeyValue, Row } from '../components/ui';
+import { FadeIn } from '../components/FadeIn';
+import { IconButton } from '../components/IconButton';
+import { Banner, Button, Card, KeyValue } from '../components/ui';
 import { safeCalculate } from '../domain/helpers';
 import type { AnalysisKey } from '../domain/types';
 import { formatMoney, formatPrice, formatShares } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
 import { usePosition, usePreferences } from '../state/AppState';
-import { colors, space } from '../theme';
+import { makeStyles, space } from '../theme';
 import { ClassificationTab } from './analyses/ClassificationTab';
 import { LiquidationTab } from './analyses/LiquidationTab';
 import { ProjectionTab } from './analyses/ProjectionTab';
@@ -57,6 +60,7 @@ function SummaryCard({ result }: { result: CalcResult }) {
 }
 
 export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
+  const styles = useStyles();
   const { positionId, whatIf } = route.params;
   const position = usePosition(positionId);
   const [tab, setTab] = useState<Tab>('Projection');
@@ -67,10 +71,31 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
     [position, whatIf],
   );
 
+  const exists = !!position;
+  const name = position?.name;
   useLayoutEffect(() => {
-    if (position)
-      navigation.setOptions({ title: whatIf ? `${position.name} (preview)` : position.name });
-  }, [navigation, position, whatIf]);
+    if (!exists) return;
+    navigation.setOptions({
+      title: whatIf ? `${name} (preview)` : name,
+      // Edit and Sales live only here, in the header (002 FR-002). Hidden in a what-if preview.
+      headerRight: whatIf
+        ? undefined
+        : () => (
+            <View style={{ flexDirection: 'row' }}>
+              <IconButton
+                icon="swap-vertical-outline"
+                label="Sales and what-if"
+                onPress={() => navigation.navigate('Sales', { positionId })}
+              />
+              <IconButton
+                icon="create-outline"
+                label="Edit position"
+                onPress={() => navigation.navigate('PositionEditor', { positionId })}
+              />
+            </View>
+          ),
+    });
+  }, [navigation, exists, name, whatIf, positionId]);
 
   if (!position || !outcome) {
     return (
@@ -91,7 +116,7 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
       <Card>
         <Text style={styles.text}>Add a lot to see the analyses.</Text>
         <Button
-          title="Edit position"
+          title="Add a lot"
           onPress={() => navigation.navigate('PositionEditor', { positionId })}
         />
       </Card>
@@ -128,18 +153,20 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
             onChange={(v) => setPrefs({ analysisView: { [TAB_KEY[tab]]: v } })}
           />
         ) : null}
-        {tab === 'Projection' ? (
-          <ProjectionTab result={result} position={position} view={view} />
-        ) : null}
-        {tab === 'Liquidation' ? <LiquidationTab result={result} view={view} /> : null}
-        {tab === 'Classification' ? <ClassificationTab result={result} view={view} /> : null}
-        {tab === 'To Play' ? (
-          <ToPlayTab
-            result={result}
-            profitZoneThreshold={position.profitZoneThreshold}
-            view={view}
-          />
-        ) : null}
+        <FadeIn key={tab}>
+          {tab === 'Projection' ? (
+            <ProjectionTab result={result} position={position} view={view} />
+          ) : null}
+          {tab === 'Liquidation' ? <LiquidationTab result={result} view={view} /> : null}
+          {tab === 'Classification' ? <ClassificationTab result={result} view={view} /> : null}
+          {tab === 'To Play' ? (
+            <ToPlayTab
+              result={result}
+              profitZoneThreshold={position.profitZoneThreshold}
+              view={view}
+            />
+          ) : null}
+        </FadeIn>
       </>
     );
   }
@@ -154,34 +181,20 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
       ) : null}
       {position.capitalNote ? <Text style={styles.note}>{position.capitalNote}</Text> : null}
       {body}
-      {!whatIf ? (
-        <Row>
-          <Button
-            kind="secondary"
-            title="Edit"
-            onPress={() => navigation.navigate('PositionEditor', { positionId })}
-          />
-          <Button
-            kind="secondary"
-            title="Sales & what-if"
-            onPress={() => navigation.navigate('Sales', { positionId })}
-          />
-        </Row>
-      ) : null}
       <Disclaimer onPressFormulas={toFormulas} />
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
+const useStyles = makeStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.bg },
   content: { padding: space.lg },
   pad: { padding: space.lg },
-  note: { color: colors.muted, marginBottom: space.sm },
-  text: { color: colors.text, marginBottom: space.md, fontSize: 15 },
+  note: { color: t.colors.muted, marginBottom: space.sm },
+  text: { color: t.colors.text, marginBottom: space.md, fontSize: 15 },
   tabs: {
     flexDirection: 'row',
-    backgroundColor: '#E6E9EE',
+    backgroundColor: t.colors.tabsBg,
     borderRadius: 10,
     padding: 3,
     marginBottom: space.md,
@@ -194,7 +207,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     justifyContent: 'center',
   },
-  tabActive: { backgroundColor: colors.card },
-  tabText: { fontSize: 13, color: colors.muted, fontWeight: '600', textAlign: 'center' },
-  tabTextActive: { color: colors.text },
-});
+  tabActive: { backgroundColor: t.colors.card },
+  tabText: { fontSize: 13, color: t.colors.muted, fontWeight: '600', textAlign: 'center' },
+  tabTextActive: { color: t.colors.text },
+}));

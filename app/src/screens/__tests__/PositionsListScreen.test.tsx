@@ -38,12 +38,14 @@ describe('PositionsListScreen (US4)', () => {
       emptyAppData(),
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Add example (KEEL)' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Duplicate KEEL' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'More actions for KEEL' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Duplicate' }));
     const [copy, original] = getData().positions;
     expect(copy!.name).toBe('KEEL (copy)');
     expect(copy!.id).not.toBe(original!.id);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Delete KEEL (copy)' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'More actions for KEEL (copy)' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
     expect(confirm).toHaveBeenCalled();
     expect(getData().positions.map((p) => p.name)).toEqual(['KEEL']);
   });

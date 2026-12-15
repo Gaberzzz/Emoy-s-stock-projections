@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, View, type LayoutChangeEvent } from 'react-native';
+import { Text } from '../components/Text';
 import { makeStyles, motion, space, useReducedMotion } from '../theme';
 
 export const DEFAULT_CHART_WIDTH = 320;

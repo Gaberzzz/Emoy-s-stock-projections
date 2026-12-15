@@ -61,7 +61,7 @@ describe('Offline operation', () => {
       <AppStateProvider repository={createRepository(AsyncStorage)}>
         <PositionsListScreen
           {...({
-            navigation: { navigate: jest.fn() },
+            navigation: { navigate: jest.fn(), setOptions: jest.fn() },
             route: { key: 'k', name: 'PositionsList' },
           } as unknown as ScreenProps<'PositionsList'>)}
         />

@@ -7,6 +7,7 @@ export type RootStackParamList = {
   Analyses: { positionId: string; whatIf?: WhatIfSale };
   Sales: { positionId: string };
   FormulaInfo: undefined;
+  Settings: undefined;
 };
 
 export type ScreenProps<K extends keyof RootStackParamList> = NativeStackScreenProps<

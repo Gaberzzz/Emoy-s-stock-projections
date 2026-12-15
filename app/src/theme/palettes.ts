@@ -101,3 +101,57 @@ export const light: Palette = {
     PROFIT_ZONE: { bg: '#BFE8DA', fg: '#00513A' },
   },
 };
+
+/**
+ * Dark palette: its own steps, not an automatic inversion. Chart colours are the data-viz
+ * palette's dark steps, validated on the #191919 surface.
+ */
+export const dark: Palette = {
+  name: 'dark',
+  colors: {
+    bg: '#0B0B0B',
+    card: '#191919',
+    text: '#EFEFEF',
+    muted: '#A3A9B2',
+    border: '#34383E',
+    primary: '#6AABF1',
+    primaryText: '#0B0B0B',
+    danger: '#FF8A80',
+    loss: '#FF8A80',
+    gain: '#53C556',
+    banner: '#3A2F10',
+    surfaceAlt: '#24272C',
+    stepBg: '#1F2226',
+    tabsBg: '#24272C',
+  },
+  chart: {
+    surface: '#191919',
+    series: [
+      '#338ced',
+      '#e76624',
+      '#00a888',
+      '#d28e05',
+      '#e24d8b',
+      '#0aac23',
+      '#9887ef',
+      '#eb6263',
+    ],
+    positive: '#338ced',
+    negative: '#eb6263',
+    grid: '#303030',
+    axis: '#474747',
+    ink: '#efefef',
+    inkSecondary: '#9c9c9c',
+  },
+  band: {
+    PARTIAL_RECOVERY: { bg: '#5A2A10', fg: '#FFD9C2' },
+    COST_RECOVERED: { bg: '#4A3905', fg: '#FFE6A6' },
+    PROFIT_LOCKED: { bg: '#0E4A38', fg: '#BDF0DC' },
+    OVER_LIQUIDATION: { bg: '#123E63', fg: '#CFE4F7' },
+    CAPITAL_GAP: { bg: '#5A2A10', fg: '#FFD9C2' },
+    BREAKEVEN: { bg: '#4A3905', fg: '#FFE6A6' },
+    PROFIT_ZONE: { bg: '#0E4A38', fg: '#BDF0DC' },
+  },
+};
+
+export const palettes = { light, dark } as const;

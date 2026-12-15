@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { Text } from '../components/Text';
 import type { ClassBand, PlayBand } from '../calc/types';
 import { BAND_LABEL } from '../domain/bandText';
-import { bandColors } from '../theme';
+import { makeStyles, useTheme } from '../theme';
 
 interface Props {
   band: ClassBand | PlayBand;
@@ -11,7 +12,9 @@ interface Props {
 
 /** A band label with its colour. The text label is always shown (never colour alone). */
 export function BandChip({ band, onPress, small }: Props) {
-  const c = bandColors[band];
+  const t = useTheme();
+  const styles = useStyles();
+  const c = t.band[band];
   return (
     <Pressable
       onPress={onPress}
@@ -28,9 +31,9 @@ export function BandChip({ band, onPress, small }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((t) => ({
   chip: { borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start' },
   small: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8 },
   text: { fontSize: 14, fontWeight: '600' },
   smallText: { fontSize: 11 },
-});
+}));

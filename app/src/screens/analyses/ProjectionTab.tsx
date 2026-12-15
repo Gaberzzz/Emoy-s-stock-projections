@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../components/Text';
 import type { CalcResult } from '../../calc/types';
 import { MoneyText } from '../../components/MoneyText';
 import { Button, Card, KeyValue } from '../../components/ui';
 import type { AnalysisView, Position } from '../../domain/types';
 import { formatPrice } from '../../format/format';
-import { colors, space } from '../../theme';
+import { makeStyles, space } from '../../theme';
 import { ProjectionChart } from './ProjectionChart';
 
 export function ProjectionTab({
@@ -17,6 +18,7 @@ export function ProjectionTab({
   position: Position;
   view?: AnalysisView;
 }) {
+  const styles = useStyles();
   const [perLot, setPerLot] = useState(false);
   return (
     <View>
@@ -68,7 +70,7 @@ export function ProjectionTab({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((t) => ({
   value: { fontSize: 15, fontWeight: '600' },
-  muted: { color: colors.muted, marginBottom: space.md },
-});
+  muted: { color: t.colors.muted, marginBottom: space.md },
+}));

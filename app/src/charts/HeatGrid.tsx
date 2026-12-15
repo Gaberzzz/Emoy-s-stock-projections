@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../components/Text';
 import { BAND_LABEL } from '../domain/bandText';
 import { makeStyles, space, useTheme, type Band } from '../theme';
 

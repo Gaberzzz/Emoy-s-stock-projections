@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../../components/Text';
 import type { CalcResult } from '../../calc/types';
 import type { AnalysisView } from '../../domain/types';
 import { CLASS_THRESHOLDS } from '../../calc/bands';
@@ -7,7 +8,7 @@ import { ResultGrid } from '../../components/ResultGrid';
 import { Banner } from '../../components/ui';
 import { BAND_LABEL, CLASS_BANDS } from '../../domain/bandText';
 import { formatMultiple, formatPercent, formatPrice } from '../../format/format';
-import { colors, space } from '../../theme';
+import { makeStyles, space } from '../../theme';
 import { BandGridChart } from './BandGridChart';
 import { BandLegend } from './BandLegend';
 
@@ -21,6 +22,7 @@ export function ClassificationTab({
   result: CalcResult;
   view?: AnalysisView;
 }) {
+  const styles = useStyles();
   if (result.status === 'HOUSE_MONEY') {
     return (
       <View>
@@ -83,7 +85,7 @@ export function ClassificationTab({
   );
 }
 
-const styles = StyleSheet.create({
-  intro: { color: colors.muted, marginBottom: space.md, fontSize: 14 },
-  value: { fontSize: 14, fontWeight: '600', color: colors.text },
-});
+const useStyles = makeStyles((t) => ({
+  intro: { color: t.colors.muted, marginBottom: space.md, fontSize: 14 },
+  value: { fontSize: 14, fontWeight: '600', color: t.colors.text },
+}));

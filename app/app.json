@@ -23,8 +23,21 @@
     },
     "plugins": [
       "expo-system-ui",
-      "expo-splash-screen",
-      "expo-font"
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0B0B0B"
+          }
+        }
+      ],
+      "expo-font",
+      "expo-asset"
     ]
   }
 }

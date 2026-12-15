@@ -1,5 +1,6 @@
-import { StyleSheet, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
-import { colors, space } from '../theme';
+import { TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { Text } from '../components/Text';
+import { makeStyles, space, useTheme } from '../theme';
 
 interface Props {
   label: string;
@@ -24,6 +25,8 @@ export function NumberField({
   testID,
   onSubmitEditing,
 }: Props) {
+  const t = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{label}</Text>
@@ -34,7 +37,7 @@ export function NumberField({
         onChangeText={onChangeText}
         onSubmitEditing={onSubmitEditing}
         placeholder={placeholder}
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={t.colors.muted}
         keyboardType={keyboardType}
         style={[styles.input, error ? styles.inputError : null]}
       />
@@ -47,19 +50,19 @@ export function NumberField({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((t) => ({
   wrap: { flex: 1, minWidth: 100, marginBottom: space.sm },
-  label: { fontSize: 13, color: colors.muted, marginBottom: 2 },
+  label: { fontSize: 13, color: t.colors.muted, marginBottom: 2 },
   input: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: t.colors.border,
     borderRadius: 8,
     paddingHorizontal: space.sm,
     paddingVertical: 8,
     fontSize: 16,
-    backgroundColor: colors.card,
-    color: colors.text,
+    backgroundColor: t.colors.card,
+    color: t.colors.text,
   },
-  inputError: { borderColor: colors.danger },
-  error: { color: colors.danger, fontSize: 13, marginTop: 2 },
-});
+  inputError: { borderColor: t.colors.danger },
+  error: { color: t.colors.danger, fontSize: 13, marginTop: 2 },
+}));

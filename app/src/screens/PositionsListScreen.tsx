@@ -1,14 +1,17 @@
-import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useLayoutEffect, useState } from 'react';
+import { Alert, LayoutAnimation, Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../components/Text';
 import { validateName } from '../calc/validate';
+import { IconButton } from '../components/IconButton';
 import { NumberField } from '../components/NumberField';
-import { Banner, Button, Card, Row } from '../components/ui';
+import { OverflowMenu } from '../components/OverflowMenu';
+import { Banner, Button, Card } from '../components/ui';
 import { safeCalculate } from '../domain/helpers';
 import type { Position } from '../domain/types';
 import { formatMoney, formatShares } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
 import { useActions, useAppState } from '../state/AppState';
-import { colors, space } from '../theme';
+import { makeStyles, space, useReducedMotion } from '../theme';
 
 function PositionRow({
   position,
@@ -23,50 +26,63 @@ function PositionRow({
   onDuplicate: () => void;
   onDelete: () => void;
 }) {
+  const styles = useStyles();
   const r = safeCalculate(position).result;
   const summary = r
     ? `${formatShares(r.totalShares)} shares · NE ${formatMoney(r.netExpense)}`
     : 'Needs attention';
   return (
     <Card>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Open ${position.name}`}
-        onPress={onOpen}
-      >
-        <Text style={styles.name}>{position.name}</Text>
-        {position.capitalNote ? <Text style={styles.muted}>{position.capitalNote}</Text> : null}
-        <Text style={styles.summary}>{summary}</Text>
-      </Pressable>
-      <Row>
-        <Button
-          kind="secondary"
-          title="Edit"
-          accessibilityLabel={`Edit ${position.name}`}
-          onPress={onEdit}
+      <View style={styles.rowHead}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Open ${position.name}`}
+          onPress={onOpen}
+          style={styles.rowMain}
+        >
+          <Text style={styles.name}>{position.name}</Text>
+          {position.capitalNote ? (
+            <Text style={styles.muted}>{position.capitalNote}</Text>
+          ) : null}
+          <Text style={styles.summary}>{summary}</Text>
+        </Pressable>
+        <OverflowMenu
+          label={`More actions for ${position.name}`}
+          items={[
+            { label: 'Edit', icon: 'create-outline', onPress: onEdit },
+            { label: 'Duplicate', icon: 'copy-outline', onPress: onDuplicate },
+            { label: 'Delete', icon: 'trash-outline', destructive: true, onPress: onDelete },
+          ]}
         />
-        <Button
-          kind="secondary"
-          title="Duplicate"
-          accessibilityLabel={`Duplicate ${position.name}`}
-          onPress={onDuplicate}
-        />
-        <Button
-          kind="danger"
-          title="Delete"
-          accessibilityLabel={`Delete ${position.name}`}
-          onPress={onDelete}
-        />
-      </Row>
+      </View>
     </Card>
   );
 }
 
 export function PositionsListScreen({ navigation }: ScreenProps<'PositionsList'>) {
+  const styles = useStyles();
   const { data, recovered, saveFailed } = useAppState();
   const actions = useActions();
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
+  const reduced = useReducedMotion();
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <IconButton
+          icon="settings-outline"
+          label="Settings"
+          onPress={() => navigation.navigate('Settings')}
+        />
+      ),
+    });
+  }, [navigation]);
+
+  /** Rows slide in/out on add, duplicate and delete unless Reduce Motion is on (002 FR-007). */
+  const animateList = () => {
+    if (!reduced) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+  };
 
   const create = () => {
     const err = validateName(name);
@@ -80,7 +96,14 @@ export function PositionsListScreen({ navigation }: ScreenProps<'PositionsList'>
   const confirmDelete = (p: Position) =>
     Alert.alert(`Delete ${p.name}?`, 'Its lots, target sell rates and sales will be removed.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => actions.removePosition(p.id) },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          animateList();
+          actions.removePosition(p.id);
+        },
+      },
     ]);
 
   return (
@@ -114,7 +137,10 @@ export function PositionsListScreen({ navigation }: ScreenProps<'PositionsList'>
           position={p}
           onOpen={() => navigation.navigate('Analyses', { positionId: p.id })}
           onEdit={() => navigation.navigate('PositionEditor', { positionId: p.id })}
-          onDuplicate={() => actions.duplicatePosition(p.id)}
+          onDuplicate={() => {
+            animateList();
+            actions.duplicatePosition(p.id);
+          }}
           onDelete={() => confirmDelete(p)}
         />
       ))}
@@ -141,12 +167,14 @@ export function PositionsListScreen({ navigation }: ScreenProps<'PositionsList'>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
+const useStyles = makeStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.bg },
   content: { padding: space.lg },
-  name: { fontSize: 18, fontWeight: '700', color: colors.text },
-  summary: { fontSize: 15, color: colors.text, marginVertical: space.sm },
-  text: { fontSize: 16, color: colors.text, fontWeight: '600' },
-  muted: { color: colors.muted, fontSize: 13 },
-  link: { color: colors.primary, fontWeight: '600', textAlign: 'center', padding: space.md },
-});
+  rowHead: { flexDirection: 'row', alignItems: 'flex-start' },
+  rowMain: { flex: 1 },
+  name: { fontSize: 18, fontWeight: '700', color: t.colors.text },
+  summary: { fontSize: 15, color: t.colors.text, marginVertical: space.sm },
+  text: { fontSize: 16, color: t.colors.text, fontWeight: '600' },
+  muted: { color: t.colors.muted, fontSize: 13 },
+  link: { color: t.colors.primary, fontWeight: '600', textAlign: 'center', padding: space.md },
+}));

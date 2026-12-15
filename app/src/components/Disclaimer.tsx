@@ -1,12 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../components/Text';
 import { CALC_VERSION } from '../calc/version';
-import { colors, space } from '../theme';
+import { makeStyles, space } from '../theme';
 
 export const DISCLAIMER_TEXT =
   'Informational what-if calculations, not financial advice. Past performance does not guarantee future results.';
 
 /** Shown on every analysis screen (FR-012, constitution Principle II). */
 export function Disclaimer({ onPressFormulas }: { onPressFormulas?: () => void }) {
+  const styles = useStyles();
   return (
     <View style={styles.wrap} testID="disclaimer">
       <Text style={styles.text}>{DISCLAIMER_TEXT}</Text>
@@ -19,8 +21,8 @@ export function Disclaimer({ onPressFormulas }: { onPressFormulas?: () => void }
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((t) => ({
   wrap: { paddingVertical: space.md, gap: space.xs },
-  text: { fontSize: 12, color: colors.muted },
-  link: { fontSize: 13, color: colors.primary, fontWeight: '600' },
-});
+  text: { fontSize: 12, color: t.colors.muted },
+  link: { fontSize: 13, color: t.colors.primary, fontWeight: '600' },
+}));

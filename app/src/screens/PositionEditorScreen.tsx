@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { NumberField } from '../components/NumberField';
 import { Button, Card, KeyValue, Row } from '../components/ui';
 import {
@@ -22,7 +23,7 @@ import {
 } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
 import { useActions, usePosition } from '../state/AppState';
-import { colors, space } from '../theme';
+import { makeStyles, space } from '../theme';
 
 /** Parses text and validates it; returns [value, error]. */
 function check(
@@ -46,6 +47,7 @@ function LotRow({
   onChange: (lot: Lot) => string | null;
   onRemove: () => void;
 }) {
+  const styles = useStyles();
   const [shares, setShares] = useState(String(lot.shares));
   const [price, setPrice] = useState(formatPrice(lot.averagePrice));
   const [errors, setErrors] = useState<{ shares?: string | null; price?: string | null }>({});
@@ -107,6 +109,7 @@ function ValueChip({
   onRemove: () => void;
   removeLabel: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.chip}>
       <Text style={styles.chipText}>{label}</Text>
@@ -123,6 +126,7 @@ function ValueChip({
 }
 
 export function PositionEditorScreen({ route, navigation }: ScreenProps<'PositionEditor'>) {
+  const styles = useStyles();
   const { positionId } = route.params;
   const position = usePosition(positionId);
   const actions = useActions();
@@ -368,31 +372,31 @@ export function PositionEditorScreen({ route, navigation }: ScreenProps<'Positio
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
+const useStyles = makeStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.bg },
   content: { padding: space.lg },
   lotRow: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderColor: t.colors.border,
     paddingBottom: space.sm,
     marginBottom: space.sm,
   },
-  subhead: { fontWeight: '600', marginTop: space.sm, marginBottom: space.xs, color: colors.text },
+  subhead: { fontWeight: '600', marginTop: space.sm, marginBottom: space.xs, color: t.colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.sm },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: t.colors.border,
     borderRadius: 16,
     paddingHorizontal: space.md,
     paddingVertical: 6,
-    backgroundColor: colors.card,
+    backgroundColor: t.colors.card,
   },
-  chipText: { fontSize: 15, color: colors.text },
-  chipRemove: { fontSize: 18, color: colors.danger, fontWeight: '700' },
-  muted: { color: colors.muted, fontSize: 13 },
-  value: { fontSize: 15, fontWeight: '600', color: colors.text },
-  error: { color: colors.danger, marginBottom: space.sm },
-});
+  chipText: { fontSize: 15, color: t.colors.text },
+  chipRemove: { fontSize: 18, color: t.colors.danger, fontWeight: '700' },
+  muted: { color: t.colors.muted, fontSize: 13 },
+  value: { fontSize: 15, fontWeight: '600', color: t.colors.text },
+  error: { color: t.colors.danger, marginBottom: space.sm },
+}));

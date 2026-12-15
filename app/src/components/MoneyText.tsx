@@ -1,6 +1,7 @@
-import { Text, type TextStyle, type StyleProp } from 'react-native';
+import { type TextStyle, type StyleProp } from 'react-native';
+import { Text } from '../components/Text';
 import { formatMoney, round2 } from '../format/format';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 
 interface Props {
   value: number;
@@ -10,8 +11,15 @@ interface Props {
 }
 
 export function MoneyText({ value, signed, style }: Props) {
+  const t = useTheme();
   const r = round2(value);
-  const color = signed ? (r < 0 ? colors.loss : r > 0 ? colors.gain : colors.text) : colors.text;
+  const color = signed
+    ? r < 0
+      ? t.colors.loss
+      : r > 0
+        ? t.colors.gain
+        : t.colors.text
+    : t.colors.text;
   return (
     <Text style={[{ color, fontVariant: ['tabular-nums'] }, style]}>{formatMoney(value)}</Text>
   );

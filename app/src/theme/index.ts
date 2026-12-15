@@ -1,7 +1,8 @@
 import { light } from './palettes';
 
 export { ThemeProvider, makeStyles, useTheme } from './ThemeProvider';
-export { light, space, type Band, type Colors, type Palette } from './palettes';
+export { dark, light, palettes, space, type Band, type Colors, type Palette } from './palettes';
+export { contrastRatio } from './contrast';
 export { motion, useReducedMotion } from './motion';
 
 /**

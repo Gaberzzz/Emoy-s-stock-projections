@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { orderSales } from '../calc/sales';
 import {
   validatePrice,
@@ -15,7 +16,7 @@ import type { WhatIfSale } from '../domain/types';
 import { formatMoney, formatPrice, formatShares, parseNumber } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
 import { useActions, usePosition } from '../state/AppState';
-import { colors, space } from '../theme';
+import { makeStyles, space } from '../theme';
 import type { CalcResult } from '../calc/types';
 
 function apText(r: CalcResult | null): string {
@@ -26,6 +27,7 @@ function apText(r: CalcResult | null): string {
 }
 
 export function SalesScreen({ route, navigation }: ScreenProps<'Sales'>) {
+  const styles = useStyles();
   const { positionId } = route.params;
   const position = usePosition(positionId);
   const actions = useActions();
@@ -210,14 +212,14 @@ export function SalesScreen({ route, navigation }: ScreenProps<'Sales'>) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg },
+const useStyles = makeStyles((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.bg },
   content: { padding: space.lg },
   pad: { padding: space.lg },
-  value: { fontSize: 15, fontWeight: '600', color: colors.text },
-  muted: { color: colors.muted, fontSize: 13 },
-  error: { color: colors.danger, marginBottom: space.sm },
-  subhead: { fontWeight: '700', marginBottom: space.xs, color: colors.text },
+  value: { fontSize: 15, fontWeight: '600', color: t.colors.text },
+  muted: { color: t.colors.muted, fontSize: 13 },
+  error: { color: t.colors.danger, marginBottom: space.sm },
+  subhead: { fontWeight: '700', marginBottom: space.xs, color: t.colors.text },
   preview: { marginTop: space.sm, marginBottom: space.sm },
   actions: { gap: space.sm, marginTop: space.sm },
   saleRow: {
@@ -226,6 +228,6 @@ const styles = StyleSheet.create({
     gap: space.sm,
     paddingVertical: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderColor: t.colors.border,
   },
-});
+}));
