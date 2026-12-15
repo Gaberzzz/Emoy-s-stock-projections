@@ -22,7 +22,9 @@ export function AppearanceProvider({
   const appearance = prefs.appearance;
 
   useEffect(() => {
-    Appearance.setColorScheme(appearance === 'system' ? 'auto' : appearance);
+    // Native only (not on web); the app's own colours follow `resolved` either way.
+    if (typeof Appearance.setColorScheme === 'function')
+      Appearance.setColorScheme(appearance === 'system' ? 'auto' : appearance);
   }, [appearance]);
 
   const phone = systemScheme !== undefined ? systemScheme : live;

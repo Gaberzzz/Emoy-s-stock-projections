@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SORT_OPTIONS, type PositionSort } from '../domain/sort';
 import { makeStyles, space, useTheme } from '../theme';
 import { Text } from './Text';
@@ -20,8 +20,20 @@ export function SortSheet({
   const styles = useStyles();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} accessibilityLabel="Close sort options" onPress={onClose}>
-        <View style={styles.sheet} accessibilityRole="radiogroup">
+      <View style={styles.backdrop}>
+        {/* Tap outside to close; screen readers use Cancel or the escape gesture instead. */}
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          accessible={false}
+          importantForAccessibility="no"
+          onPress={onClose}
+        />
+        <View
+          style={styles.sheet}
+          accessibilityRole="radiogroup"
+          accessibilityViewIsModal
+          onAccessibilityEscape={onClose}
+        >
           <Text style={styles.title} accessibilityRole="header">
             Sort positions
           </Text>
@@ -44,8 +56,16 @@ export function SortSheet({
               </Pressable>
             );
           })}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Cancel"
+            onPress={onClose}
+            style={({ pressed }) => [styles.item, styles.cancel, pressed && styles.pressed]}
+          >
+            <Text style={styles.cancelText}>Cancel</Text>
+          </Pressable>
         </View>
-      </Pressable>
+      </View>
     </Modal>
   );
 }
@@ -76,4 +96,6 @@ const useStyles = makeStyles((t) => ({
   itemText: { fontSize: 16, color: t.colors.text },
   itemOn: { fontWeight: '700' },
   pressed: { backgroundColor: t.colors.surfaceAlt },
+  cancel: { justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.colors.border },
+  cancelText: { color: t.colors.muted, fontSize: 16, fontWeight: '600' },
 }));

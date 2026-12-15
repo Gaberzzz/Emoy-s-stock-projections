@@ -155,7 +155,7 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
         : () => (
             <View style={{ flexDirection: 'row' }}>
               <IconButton
-                icon="swap-vertical-outline"
+                icon="cash-outline"
                 label="Sales and what-if"
                 onPress={() => navigation.navigate('Sales', { positionId })}
               />
@@ -284,7 +284,7 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: 'center',
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: 'center',
   },
   tabActive: { backgroundColor: t.colors.card },

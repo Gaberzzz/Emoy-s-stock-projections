@@ -3,6 +3,7 @@ import { Pressable } from 'react-native';
 import { Text } from '../components/Text';
 import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
 import { makeStyles, useTheme } from '../theme';
+import { fonts } from '../theme/typography';
 import { ChartFrame } from './ChartFrame';
 import { Legend } from './Legend';
 import { compactNumber, linear, niceTicks } from './scale';
@@ -93,6 +94,7 @@ export function LineChart({
                 strokeWidth={1}
               />,
               <SvgText
+                fontFamily={fonts.regular}
                 key={`t${v}`}
                 x={PAD.left - 6}
                 y={y(v) + 4}
@@ -105,6 +107,7 @@ export function LineChart({
             ])}
             {xLabels.map((l, i) => (
               <SvgText
+                fontFamily={fonts.regular}
                 key={`x${l}`}
                 x={x(i)}
                 y={HEIGHT - 8}

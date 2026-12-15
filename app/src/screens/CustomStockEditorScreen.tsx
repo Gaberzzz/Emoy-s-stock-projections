@@ -252,7 +252,7 @@ const useStyles = makeStyles((t) => ({
   },
   segmentItem: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 6,

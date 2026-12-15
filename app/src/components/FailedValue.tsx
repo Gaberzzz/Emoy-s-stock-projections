@@ -23,7 +23,7 @@ export function FailedValue({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={failureText(reason)}
-      hitSlop={8}
+      hitSlop={14}
       onPress={() => Alert.alert(NOT_CALCULATED, reason ? FAILURE_MESSAGES[reason] : undefined)}
     >
       <Text style={[{ color: t.colors.muted }, style]}>—</Text>

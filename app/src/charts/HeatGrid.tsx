@@ -12,7 +12,7 @@ export interface HeatCell {
 }
 
 const ROW_HEAD = 52;
-const CELL_W = 76;
+const CELL_W = 88;
 const CELL_H = 44;
 
 /**
@@ -83,11 +83,18 @@ export function HeatGrid({
                       <Text
                         style={[styles.value, { color: colors ? colors.fg : t.colors.muted }]}
                         numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.75}
                       >
                         {cl.text}
                       </Text>
                       {cl.band ? (
-                        <Text style={[styles.band, { color: colors!.fg }]} numberOfLines={1}>
+                        <Text
+                          style={[styles.band, { color: colors!.fg }]}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.8}
+                        >
                           {BAND_LABEL[cl.band]}
                         </Text>
                       ) : null}

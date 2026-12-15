@@ -224,10 +224,10 @@ quickstart step 8).
 
 **Purpose**: Checks across all stories
 
-- [ ] T079 [P] Accessibility pass: every icon button labelled, touch targets ≥ 44 pt, every chart has a summary label; add any missing labels found by `app/src/screens/__tests__/*`
-- [ ] T080 [P] Update `app/README.md` with the new screens, the formula language, the stock catalog / TradingView links, and how to re-render icons
-- [ ] T081 Performance check: a position with 20 TSRs × 10 steps and all six custom formulas recalculates and redraws in < 1 s (SC-006); add a timing test in `app/src/calc/__tests__/performance.test.ts`
-- [ ] T082 Run `npx expo-doctor`, `npm run typecheck`, `npm run lint` and `npm test` in `app/`; fix any failures
+- [X] T079 [P] Accessibility pass: every icon button labelled, touch targets ≥ 44 pt, every chart has a summary label; add any missing labels found by `app/src/screens/__tests__/*`
+- [X] T080 [P] Update `app/README.md` with the new screens, the formula language, the stock catalog / TradingView links, and how to re-render icons
+- [X] T081 Performance check: a position with 20 TSRs × 10 steps and all six custom formulas recalculates and redraws in < 1 s (SC-006); add a timing test in `app/src/calc/__tests__/performance.test.ts`
+- [X] T082 Run `npx expo-doctor`, `npm run typecheck`, `npm run lint` and `npm test` in `app/`; fix any failures
 - [ ] T083 Run the manual validation in `specs/002-app-polish-visuals/quickstart.md` (steps 1–10) on Android and iOS and record the results in the pull request
 
 ---

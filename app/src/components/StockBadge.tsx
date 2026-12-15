@@ -3,7 +3,7 @@ import { Image, View } from 'react-native';
 import { isIconSymbol } from '../catalog/iconOptions';
 import { monogramFor } from '../catalog/monogram';
 import type { StockIcon } from '../domain/types';
-import { contrastRatio } from '../theme';
+import { contrastRatio, useTheme } from '../theme';
 import { Text } from './Text';
 
 /** White or near-black, whichever reads better on the badge color. */
@@ -27,6 +27,7 @@ export function StockBadge({
   textColor?: string;
   size?: number;
 }) {
+  const t = useTheme();
   const shown = icon ?? monogramFor(name ?? '?');
   const round = { width: size, height: size, borderRadius: size / 2 };
   if (shown.kind === 'photo') {
@@ -41,6 +42,11 @@ export function StockBadge({
     );
   }
   const ink = textColor ?? inkOn(shown.color);
+  // A near-black badge on a dark card (or near-white on light) gets an outline so it stays visible.
+  const outline =
+    contrastRatio(shown.color, t.colors.card) < 1.6
+      ? { borderWidth: 1, borderColor: t.colors.border }
+      : null;
   return (
     <View
       testID={`stock-badge-${shown.kind}`}

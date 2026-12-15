@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { makeStyles, space, useTheme } from '../theme';
 import { IconButton, type IconName } from './IconButton';
 import { Text } from './Text';
@@ -28,12 +28,19 @@ export function OverflowMenu({ label, items }: { label: string; items: MenuItem[
     <>
       <IconButton icon="ellipsis-horizontal" label={label} onPress={() => setOpen(true)} />
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable
-          style={styles.backdrop}
-          accessibilityLabel="Close menu"
-          onPress={() => setOpen(false)}
-        >
-          <View style={styles.sheet}>
+        <View style={styles.backdrop}>
+          {/* Tap outside to close; screen readers use Cancel or the escape gesture instead. */}
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            accessible={false}
+            importantForAccessibility="no"
+            onPress={() => setOpen(false)}
+          />
+          <View
+            style={styles.sheet}
+            accessibilityViewIsModal
+            onAccessibilityEscape={() => setOpen(false)}
+          >
             {items.map((item) => {
               const color = item.destructive ? t.colors.danger : t.colors.text;
               return (
@@ -58,7 +65,7 @@ export function OverflowMenu({ label, items }: { label: string; items: MenuItem[
               <Text style={[styles.itemText, styles.cancelText]}>Cancel</Text>
             </Pressable>
           </View>
-        </Pressable>
+        </View>
       </Modal>
     </>
   );

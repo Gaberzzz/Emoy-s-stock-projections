@@ -38,7 +38,7 @@ function LinkEditor({ stock, onClose }: { stock: CatalogStock; onClose: () => vo
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <View style={styles.dialog}>
+        <View style={styles.dialog} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <Text style={styles.dialogTitle} accessibilityRole="header">
             {`Live-chart link for ${stock.name}`}
           </Text>

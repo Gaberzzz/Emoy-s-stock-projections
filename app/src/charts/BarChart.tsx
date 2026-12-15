@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable } from 'react-native';
 import Svg, { Line, Path, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '../theme';
+import { fonts } from '../theme/typography';
 import { ChartFrame } from './ChartFrame';
 import { barPath, compactNumber, linear, niceTicks } from './scale';
 
@@ -65,6 +66,7 @@ export function BarChart({ bars, summary }: { bars: Bar[]; summary: string }) {
             ))}
             {ticks.map((v) => (
               <SvgText
+                fontFamily={fonts.regular}
                 key={`t${v}`}
                 x={PAD.left - 6}
                 y={y(v) + 4}
@@ -80,6 +82,7 @@ export function BarChart({ bars, summary }: { bars: Bar[]; summary: string }) {
               if (b.value === null)
                 return [
                   <SvgText
+                    fontFamily={fonts.regular}
                     key={`n${b.key}`}
                     testID={`bar-missing-${b.key}`}
                     x={x + barW / 2}
@@ -91,6 +94,7 @@ export function BarChart({ bars, summary }: { bars: Bar[]; summary: string }) {
                     —
                   </SvgText>,
                   <SvgText
+                    fontFamily={fonts.regular}
                     key={`l${b.key}`}
                     x={x + barW / 2}
                     y={HEIGHT - 8}
@@ -114,6 +118,7 @@ export function BarChart({ bars, summary }: { bars: Bar[]; summary: string }) {
                 />,
                 bars.length <= TIP_LABEL_LIMIT && b.tipText ? (
                   <SvgText
+                    fontFamily={fonts.regular}
                     key={`v${b.key}`}
                     x={x + barW / 2}
                     y={tipY}
@@ -125,6 +130,7 @@ export function BarChart({ bars, summary }: { bars: Bar[]; summary: string }) {
                   </SvgText>
                 ) : null,
                 <SvgText
+                  fontFamily={fonts.regular}
                   key={`l${b.key}`}
                   x={x + barW / 2}
                   y={HEIGHT - 8}
