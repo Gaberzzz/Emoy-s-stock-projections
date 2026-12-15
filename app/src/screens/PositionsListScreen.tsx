@@ -5,12 +5,13 @@ import { validateName } from '../calc/validate';
 import { IconButton } from '../components/IconButton';
 import { NumberField } from '../components/NumberField';
 import { OverflowMenu } from '../components/OverflowMenu';
+import { StockBadge } from '../components/StockBadge';
 import { Banner, Button, Card } from '../components/ui';
 import { safeCalculate } from '../domain/helpers';
 import type { Position } from '../domain/types';
 import { formatMoney, formatShares } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
-import { useActions, useAppState } from '../state/AppState';
+import { useActions, useAppState, useStock } from '../state/AppState';
 import { makeStyles, space, useReducedMotion } from '../theme';
 
 function PositionRow({
@@ -28,6 +29,7 @@ function PositionRow({
 }) {
   const styles = useStyles();
   const r = safeCalculate(position).result;
+  const stock = useStock(position.stockRef);
   const summary = r
     ? `${formatShares(r.totalShares)} shares · NE ${formatMoney(r.netExpense)}`
     : 'Needs attention';
@@ -40,10 +42,16 @@ function PositionRow({
           onPress={onOpen}
           style={styles.rowMain}
         >
-          <Text style={styles.name}>{position.name}</Text>
-          {position.capitalNote ? (
-            <Text style={styles.muted}>{position.capitalNote}</Text>
-          ) : null}
+          <View style={styles.titleLine}>
+            <StockBadge
+              icon={stock?.icon ?? null}
+              name={position.name}
+              textColor={stock?.textColor}
+              size={32}
+            />
+            <Text style={styles.name}>{position.name}</Text>
+          </View>
+          {position.capitalNote ? <Text style={styles.muted}>{position.capitalNote}</Text> : null}
           <Text style={styles.summary}>{summary}</Text>
         </Pressable>
         <OverflowMenu
@@ -172,6 +180,7 @@ const useStyles = makeStyles((t) => ({
   content: { padding: space.lg },
   rowHead: { flexDirection: 'row', alignItems: 'flex-start' },
   rowMain: { flex: 1 },
+  titleLine: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: 2 },
   name: { fontSize: 18, fontWeight: '700', color: t.colors.text },
   summary: { fontSize: 15, color: t.colors.text, marginVertical: space.sm },
   text: { fontSize: 16, color: t.colors.text, fontWeight: '600' },

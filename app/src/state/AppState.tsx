@@ -15,15 +15,18 @@ import {
 } from 'react';
 import { AppState as RNAppState } from 'react-native';
 import { findSaleConflict } from '../calc/sales';
+import { resolveStock, type ResolvedStock } from '../catalog/links';
 import { examplePosition } from '../domain/examples';
 import { newId, nowIso } from '../domain/helpers';
 import { newPosition } from '../domain/position';
 import {
   emptyAppData,
   type AppData,
+  type CustomStock,
   type Lot,
   type Position,
   type Preferences,
+  type StockRef,
   type WhatIfSale,
 } from '../domain/types';
 import type { Repository } from '../storage/repository';
@@ -137,6 +140,12 @@ export function usePreferences(): [Preferences, (patch: PreferencesPatch) => voi
   return [data.preferences, set];
 }
 
+/** The stock a position links to, ready to draw and open; null when unset or gone. */
+export function useStock(ref: StockRef | null | undefined): ResolvedStock | null {
+  const { data } = useAppState();
+  return resolveStock(data, ref ?? null);
+}
+
 export function usePosition(id: string): Position | undefined {
   return useAppState().data.positions.find((p) => p.id === id);
 }
@@ -213,6 +222,38 @@ export function useActions() {
       },
       removeSale(positionId: string, saleId: string) {
         dispatch({ type: 'removeSale', positionId, now: nowIso(), saleId });
+      },
+      /** Saves a new or edited custom stock; returns its id. */
+      saveCustomStock(
+        fields: Omit<CustomStock, 'id' | 'createdAt' | 'updatedAt'>,
+        id?: string,
+      ): string {
+        const now = nowIso();
+        if (id) {
+          const old = data.customStocks.find((s) => s.id === id);
+          if (old) {
+            dispatch({
+              type: 'updateCustomStock',
+              stock: { ...old, ...fields, id, updatedAt: now },
+            });
+            return id;
+          }
+        }
+        const newStockId = newId();
+        dispatch({
+          type: 'addCustomStock',
+          stock: { ...fields, id: newStockId, createdAt: now, updatedAt: now },
+        });
+        return newStockId;
+      },
+      removeCustomStock(id: string) {
+        dispatch({ type: 'removeCustomStock', id, now: nowIso() });
+      },
+      setStockRef(positionId: string, stockRef: StockRef | null) {
+        dispatch({ type: 'setStockRef', positionId, now: nowIso(), stockRef });
+      },
+      setLinkOverride(ticker: string, url: string | null) {
+        dispatch({ type: 'setLinkOverride', ticker, url });
       },
     };
   }, [data, dispatch]);

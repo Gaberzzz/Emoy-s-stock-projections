@@ -8,6 +8,8 @@ export type RootStackParamList = {
   Sales: { positionId: string };
   FormulaInfo: undefined;
   Settings: undefined;
+  StockPicker: { positionId?: string } | undefined;
+  CustomStockEditor: { stockId?: string; positionId?: string } | undefined;
 };
 
 export type ScreenProps<K extends keyof RootStackParamList> = NativeStackScreenProps<

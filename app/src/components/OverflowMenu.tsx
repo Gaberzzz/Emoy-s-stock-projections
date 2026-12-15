@@ -27,12 +27,7 @@ export function OverflowMenu({ label, items }: { label: string; items: MenuItem[
   return (
     <>
       <IconButton icon="ellipsis-horizontal" label={label} onPress={() => setOpen(true)} />
-      <Modal
-        visible={open}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setOpen(false)}
-      >
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable
           style={styles.backdrop}
           accessibilityLabel="Close menu"

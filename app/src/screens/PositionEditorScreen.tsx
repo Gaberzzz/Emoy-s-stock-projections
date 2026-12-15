@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Text';
 import { NumberField } from '../components/NumberField';
+import { StockBadge } from '../components/StockBadge';
 import { Button, Card, KeyValue, Row } from '../components/ui';
 import {
   validateCapitalNote,
@@ -22,7 +23,7 @@ import {
   parseNumber,
 } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
-import { useActions, usePosition } from '../state/AppState';
+import { useActions, usePosition, useStock } from '../state/AppState';
 import { makeStyles, space } from '../theme';
 
 /** Parses text and validates it; returns [value, error]. */
@@ -149,6 +150,7 @@ export function PositionEditorScreen({ route, navigation }: ScreenProps<'Positio
   const [thresholdError, setThresholdError] = useState<string | null>(null);
 
   const outcome = useMemo(() => (position ? safeCalculate(position) : null), [position]);
+  const stock = useStock(position?.stockRef);
 
   if (!position) {
     return (
@@ -220,6 +222,26 @@ export function PositionEditorScreen({ route, navigation }: ScreenProps<'Positio
             if (!err) actions.updatePosition(position.id, { capitalNote: t });
           }}
         />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            stock ? `Stock: ${stock.name}. Change` : 'Stock: none. Choose a stock'
+          }
+          onPress={() => navigation.navigate('StockPicker', { positionId: position.id })}
+          style={styles.stockRow}
+        >
+          <StockBadge
+            icon={stock?.icon ?? null}
+            name={position.name}
+            textColor={stock?.textColor}
+            size={32}
+          />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.stockLabel}>Stock</Text>
+            <Text style={styles.stockName}>{stock ? stock.name : 'None — tap to choose'}</Text>
+          </View>
+          <Text style={styles.stockChange}>{stock ? 'Change' : 'Choose'}</Text>
+        </Pressable>
       </Card>
 
       <Card title="Summary">
@@ -373,6 +395,16 @@ export function PositionEditorScreen({ route, navigation }: ScreenProps<'Positio
 }
 
 const useStyles = makeStyles((t) => ({
+  stockRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: 52,
+    marginTop: space.sm,
+  },
+  stockLabel: { fontSize: 13, color: t.colors.muted },
+  stockName: { fontSize: 16, color: t.colors.text, fontWeight: '600' },
+  stockChange: { color: t.colors.primary, fontWeight: '600' },
   screen: { flex: 1, backgroundColor: t.colors.bg },
   content: { padding: space.lg },
   lotRow: {

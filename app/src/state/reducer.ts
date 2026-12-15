@@ -3,16 +3,21 @@
  * validate first and show the message, so the reducer is only a safety net.
  */
 import { sortedUnique } from '../domain/position';
-import type {
-  AnalysisKey,
-  AnalysisView,
-  AppData,
-  Lot,
-  Position,
-  Preferences,
-  Sale,
+import { isCatalogTicker } from '../catalog/usStocks';
+import {
+  LIMITS,
+  type AnalysisKey,
+  type AnalysisView,
+  type AppData,
+  type CustomStock,
+  type Lot,
+  type Position,
+  type Preferences,
+  type Sale,
+  type StockRef,
 } from '../domain/types';
-import { preferencesProblem } from '../domain/validateV2';
+import { validateUrl } from '../domain/url';
+import { customStockProblem, preferencesProblem, stockRefProblem } from '../domain/validateV2';
 import {
   validateCapitalNote,
   validateLotCount,
@@ -45,7 +50,12 @@ export type Action =
   | { type: 'updateLot'; positionId: string; now: string; lot: Lot }
   | { type: 'removeLot'; positionId: string; now: string; lotId: string }
   | { type: 'addSale'; positionId: string; now: string; sale: Sale }
-  | { type: 'removeSale'; positionId: string; now: string; saleId: string };
+  | { type: 'removeSale'; positionId: string; now: string; saleId: string }
+  | { type: 'addCustomStock'; stock: CustomStock }
+  | { type: 'updateCustomStock'; stock: CustomStock }
+  | { type: 'removeCustomStock'; id: string; now: string }
+  | { type: 'setStockRef'; positionId: string; now: string; stockRef: StockRef | null }
+  | { type: 'setLinkOverride'; ticker: string; url: string | null };
 
 function lotIsValid(lot: Lot): boolean {
   return validateShares(lot.shares) === null && validatePrice(lot.averagePrice) === null;
@@ -176,7 +186,64 @@ export function reducer(state: AppData, action: Action): AppData {
         ...p,
         sales: p.sales.filter((s) => s.id !== action.saleId),
       }));
+
+    case 'addCustomStock': {
+      const stock = tidyStock(action.stock);
+      if (customStockProblem(stock)) return state;
+      if (state.customStocks.length >= LIMITS.customStocksMax) return state;
+      if (state.customStocks.some((s) => s.id === stock.id)) return state;
+      return { ...state, customStocks: [...state.customStocks, stock] };
+    }
+
+    case 'updateCustomStock': {
+      const stock = tidyStock(action.stock);
+      if (customStockProblem(stock)) return state;
+      if (!state.customStocks.some((s) => s.id === stock.id)) return state;
+      return {
+        ...state,
+        customStocks: state.customStocks.map((s) =>
+          s.id === stock.id ? { ...stock, createdAt: s.createdAt } : s,
+        ),
+      };
+    }
+
+    case 'removeCustomStock': {
+      if (!state.customStocks.some((s) => s.id === action.id)) return state;
+      const linked = (p: Position) => p.stockRef?.kind === 'custom' && p.stockRef.id === action.id;
+      return {
+        ...state,
+        customStocks: state.customStocks.filter((s) => s.id !== action.id),
+        positions: state.positions.map((p) =>
+          linked(p) ? { ...p, stockRef: null, updatedAt: action.now } : p,
+        ),
+      };
+    }
+
+    case 'setStockRef': {
+      const ref = action.stockRef;
+      if (stockRefProblem(ref, state.customStocks)) return state;
+      if (ref?.kind === 'catalog' && !isCatalogTicker(ref.ticker)) return state;
+      return mapPosition(state, action.positionId, action.now, (p) => ({ ...p, stockRef: ref }));
+    }
+
+    case 'setLinkOverride': {
+      if (!isCatalogTicker(action.ticker)) return state;
+      const overrides = { ...state.catalogLinkOverrides };
+      if (action.url === null) delete overrides[action.ticker];
+      else if (validateUrl(action.url) === null) overrides[action.ticker] = action.url.trim();
+      else return state;
+      return { ...state, catalogLinkOverrides: overrides };
+    }
   }
+}
+
+/** Trims the text fields and drops an empty ticker. */
+function tidyStock(s: CustomStock): CustomStock {
+  const next: CustomStock = { ...s, name: s.name.trim(), url: s.url.trim() };
+  const ticker = s.ticker?.trim().toUpperCase();
+  if (ticker) next.ticker = ticker;
+  else delete next.ticker;
+  return next;
 }
 
 function structuredCloneSafe<T>(value: T): T {

@@ -2,17 +2,25 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../components/Text';
 import type { CalcResult } from '../calc/types';
+import {
+  FAILED_MESSAGE,
+  OFFLINE_MESSAGE,
+  THIRD_PARTY_NOTE,
+  openLiveChart,
+} from '../catalog/openLiveChart';
+import type { ResolvedStock } from '../catalog/links';
 import { Donut } from '../charts/Donut';
 import { Disclaimer } from '../components/Disclaimer';
 import { ViewToggle } from '../components/ViewToggle';
 import { FadeIn } from '../components/FadeIn';
 import { IconButton } from '../components/IconButton';
+import { StockBadge } from '../components/StockBadge';
 import { Banner, Button, Card, KeyValue } from '../components/ui';
 import { safeCalculate } from '../domain/helpers';
 import type { AnalysisKey } from '../domain/types';
 import { formatMoney, formatPrice, formatShares } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
-import { usePosition, usePreferences } from '../state/AppState';
+import { usePosition, usePreferences, useStock } from '../state/AppState';
 import { makeStyles, space } from '../theme';
 import { ClassificationTab } from './analyses/ClassificationTab';
 import { LiquidationTab } from './analyses/LiquidationTab';
@@ -34,11 +42,45 @@ function apText(result: CalcResult): string {
     : formatPrice(Math.round(result.weightedAp * 10000) / 10000);
 }
 
+/** "View live chart" for the linked stock (002 FR-023 – FR-025). Hidden when none is linked. */
+function LiveChartLink({ stock }: { stock: ResolvedStock }) {
+  const styles = useStyles();
+  const [message, setMessage] = useState<string | null>(null);
+  const open = async () => {
+    setMessage(null);
+    const r = await openLiveChart(stock.url);
+    if (r === 'OFFLINE') setMessage(OFFLINE_MESSAGE);
+    else if (r === 'FAILED') setMessage(FAILED_MESSAGE);
+  };
+  const thirdParty =
+    stock.source === 'catalog' && stock.url.startsWith('https://www.tradingview.com/');
+  return (
+    <View style={styles.live}>
+      <View style={styles.liveHead}>
+        <StockBadge icon={stock.icon} textColor={stock.textColor} size={32} />
+        <Text style={styles.liveName}>
+          {stock.ticker ? `${stock.name} · ${stock.ticker}` : stock.name}
+        </Text>
+      </View>
+      <Button kind="secondary" title="View live chart" onPress={() => void open()} />
+      <Text style={styles.liveNote}>
+        {thirdParty ? THIRD_PARTY_NOTE : 'Opens your link in the browser, outside the app.'}
+      </Text>
+      {message ? (
+        <Text style={styles.liveMessage} accessibilityRole="alert">
+          {message}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 /** TS, NE, AP and the cost donut (002 FR-017). */
-function SummaryCard({ result }: { result: CalcResult }) {
+function SummaryCard({ result, stock }: { result: CalcResult; stock: ResolvedStock | null }) {
   const { grossCost, recovered, atRisk, houseMoneyProfit } = result.costSplit;
   return (
     <Card title="Summary">
+      {stock ? <LiveChartLink stock={stock} /> : null}
       <KeyValue label="Total shares (TS)">{formatShares(result.totalShares)}</KeyValue>
       <KeyValue label="Net expense (NE)">{formatMoney(result.netExpense)}</KeyValue>
       <KeyValue label="Weighted average price">{apText(result)}</KeyValue>
@@ -65,6 +107,7 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
   const position = usePosition(positionId);
   const [tab, setTab] = useState<Tab>('Projection');
   const [prefs, setPrefs] = usePreferences();
+  const stock = useStock(position?.stockRef);
   const view = prefs.analysisView[TAB_KEY[tab]];
   const outcome = useMemo(
     () => (position ? safeCalculate(position, whatIf) : null),
@@ -132,7 +175,7 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
   } else {
     body = (
       <>
-        <SummaryCard result={result} />
+        <SummaryCard result={result} stock={stock} />
         <View style={styles.tabs} accessibilityRole="tablist">
           {TABS.map((t) => (
             <Pressable
@@ -210,4 +253,15 @@ const useStyles = makeStyles((t) => ({
   tabActive: { backgroundColor: t.colors.card },
   tabText: { fontSize: 13, color: t.colors.muted, fontWeight: '600', textAlign: 'center' },
   tabTextActive: { color: t.colors.text },
+  live: {
+    paddingBottom: space.md,
+    marginBottom: space.md,
+    borderBottomWidth: 1,
+    borderBottomColor: t.colors.border,
+    gap: space.sm,
+  },
+  liveHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  liveName: { fontSize: 16, fontWeight: '600', color: t.colors.text, flex: 1 },
+  liveNote: { fontSize: 12, color: t.colors.muted },
+  liveMessage: { fontSize: 14, color: t.colors.danger },
 }));

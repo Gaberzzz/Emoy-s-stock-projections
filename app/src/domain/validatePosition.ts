@@ -2,6 +2,7 @@
  * Structural + rule validation of stored data (data-model.md: AppData.*, Position.*, Lot.*, Sale.*).
  * Used when loading from storage and before saving.
  */
+import { isCatalogTicker } from '../catalog/usStocks';
 import { findSaleConflict } from '../calc/sales';
 import {
   validateCapitalNote,
@@ -91,7 +92,7 @@ export function appDataProblem(d: unknown, schemaVersion: number): string | null
     if (problem) return `customStocks[${i}]: ${problem}`;
   }
   if (!uniqueIds(d.customStocks as { id: string }[])) return 'duplicate custom stock ids';
-  const lo = linkOverridesProblem(d.catalogLinkOverrides);
+  const lo = linkOverridesProblem(d.catalogLinkOverrides, isCatalogTicker);
   if (lo) return lo;
   const fp = formulaProfileProblem(d.formulaProfile ?? null);
   if (fp) return `formulaProfile: ${fp}`;

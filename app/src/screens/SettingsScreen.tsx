@@ -2,21 +2,28 @@ import { Pressable, ScrollView, View } from 'react-native';
 import appConfig from '../../app.json';
 import { CALC_VERSION } from '../calc/version';
 import { Text } from '../components/Text';
-import { Card } from '../components/ui';
+import { Button, Card } from '../components/ui';
 import type { Appearance } from '../domain/types';
-import { usePreferences } from '../state/AppState';
+import type { ScreenProps } from '../navigation/types';
+import { useAppState, usePreferences } from '../state/AppState';
 import { makeStyles, space } from '../theme';
 
 const APPEARANCE: { value: Appearance; label: string; hint: string }[] = [
-  { value: 'system', label: 'Match phone', hint: 'Follows the light or dark setting of this phone.' },
+  {
+    value: 'system',
+    label: 'Match phone',
+    hint: 'Follows the light or dark setting of this phone.',
+  },
   { value: 'light', label: 'Light', hint: 'Always light.' },
   { value: 'dark', label: 'Dark', hint: 'Always dark.' },
 ];
 
 /** Appearance and About (002 FR-004, FR-005). */
-export function SettingsScreen() {
+export function SettingsScreen({ navigation }: ScreenProps<'Settings'>) {
   const styles = useStyles();
   const [prefs, setPrefs] = usePreferences();
+  const { data } = useAppState();
+  const own = data.customStocks.length;
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Card title="Appearance">
@@ -45,12 +52,24 @@ export function SettingsScreen() {
           })}
         </View>
       </Card>
+      <Card title="My stocks">
+        <Text style={styles.hint}>
+          {own === 0
+            ? 'Add stocks that are not in the list, or change a stock’s live-chart link.'
+            : `${own} stock${own === 1 ? '' : 's'} added by you. You can also change any stock’s live-chart link.`}
+        </Text>
+        <View style={{ height: space.sm }} />
+        <Button
+          kind="secondary"
+          title="Manage stocks and links"
+          onPress={() => navigation.navigate('StockPicker')}
+        />
+      </Card>
       <Card title="About">
         <Text style={styles.about}>{`App version ${appConfig.expo.version}`}</Text>
         <Text style={styles.about}>{`Calculation version ${CALC_VERSION}`}</Text>
         <Text style={styles.hint}>
-          Everything you enter stays on this phone. Projections are estimates, not financial
-          advice.
+          Everything you enter stays on this phone. Projections are estimates, not financial advice.
         </Text>
       </Card>
     </ScrollView>

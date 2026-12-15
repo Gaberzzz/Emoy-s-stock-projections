@@ -1,11 +1,13 @@
 import { DarkTheme, DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AnalysesScreen } from '../screens/AnalysesScreen';
+import { CustomStockEditorScreen } from '../screens/CustomStockEditorScreen';
 import { FormulaInfoScreen } from '../screens/FormulaInfoScreen';
 import { PositionEditorScreen } from '../screens/PositionEditorScreen';
 import { PositionsListScreen } from '../screens/PositionsListScreen';
 import { SalesScreen } from '../screens/SalesScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
+import { StockPickerScreen } from '../screens/StockPickerScreen';
 import { useTheme, type Palette } from '../theme';
 import type { RootStackParamList } from './types';
 
@@ -51,6 +53,16 @@ export function RootNavigator() {
           options={{ title: 'Formulas & legend' }}
         />
         <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings' }} />
+        <Stack.Screen
+          name="StockPicker"
+          component={StockPickerScreen}
+          options={{ title: 'Stocks' }}
+        />
+        <Stack.Screen
+          name="CustomStockEditor"
+          component={CustomStockEditorScreen}
+          options={{ title: 'Your stock' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
