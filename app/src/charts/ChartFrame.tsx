@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Text, View, type LayoutChangeEvent } from 'react-native';
 import { makeStyles, motion, space, useReducedMotion } from '../theme';
 
@@ -31,7 +31,7 @@ export function ChartFrame({
   const styles = useStyles();
   const [width, setWidth] = useState(DEFAULT_CHART_WIDTH);
   const reduced = useReducedMotion();
-  const opacity = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     Animated.timing(opacity, {

@@ -38,15 +38,17 @@ export function Donut({
   const c = 2 * Math.PI * r;
   const a11y = `${summary}: ${visible.map((s) => `${s.label} ${formatValue(s.value)} (${pct(s.value)})`).join('; ')}`;
 
-  let offset = 0;
+  const starts = visible.map((_, i) =>
+    visible.slice(0, i).reduce((sum, s) => sum + (s.value / total) * c, 0),
+  );
   return (
     <View style={styles.wrap}>
       <View accessible accessibilityRole="image" accessibilityLabel={a11y}>
         <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
-          {visible.map((s) => {
+          {visible.map((s, i) => {
             const len = (s.value / total) * c;
             const gap = visible.length > 1 ? GAP : 0;
-            const el = (
+            return (
               <Circle
                 key={s.key}
                 testID={`slice-${s.key}`}
@@ -57,12 +59,10 @@ export function Donut({
                 stroke={s.color}
                 strokeWidth={STROKE}
                 strokeDasharray={`${Math.max(len - gap, 0.01)} ${c}`}
-                strokeDashoffset={-offset}
+                strokeDashoffset={-starts[i]!}
                 transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
               />
             );
-            offset += len;
-            return el;
           })}
         </Svg>
       </View>
