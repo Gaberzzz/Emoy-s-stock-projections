@@ -15,7 +15,7 @@ import { safeCalculate, todayIsoDate } from '../domain/helpers';
 import type { WhatIfSale } from '../domain/types';
 import { formatMoney, formatPrice, formatShares, parseNumber } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
-import { useActions, usePosition } from '../state/AppState';
+import { useActions, useAppState, useCalculation, usePosition } from '../state/AppState';
 import { makeStyles, space } from '../theme';
 import type { CalcResult } from '../calc/types';
 
@@ -38,7 +38,8 @@ export function SalesScreen({ route, navigation }: ScreenProps<'Sales'>) {
   const [note, setNote] = useState('');
   const [recordError, setRecordError] = useState<string | null>(null);
 
-  const current = useMemo(() => (position ? safeCalculate(position) : null), [position]);
+  const { data } = useAppState();
+  const current = useCalculation(position);
 
   // Parse and validate the what-if form.
   const form = useMemo(() => {
@@ -59,8 +60,8 @@ export function SalesScreen({ route, navigation }: ScreenProps<'Sales'>) {
   }, [shares, price, date, note]);
 
   const preview = useMemo(
-    () => (position && form.sale ? safeCalculate(position, form.sale) : null),
-    [position, form.sale],
+    () => (position && form.sale ? safeCalculate(position, form.sale, data.formulaProfile) : null),
+    [position, form.sale, data.formulaProfile],
   );
 
   if (!position || !current) {

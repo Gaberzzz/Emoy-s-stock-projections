@@ -2,8 +2,8 @@ import { View } from 'react-native';
 import { Text } from '../../components/Text';
 import type { CalcResult } from '../../calc/types';
 import type { AnalysisView } from '../../domain/types';
-import { CLASS_THRESHOLDS } from '../../calc/bands';
 import { BandChip } from '../../components/BandChip';
+import { FailedValue, failureText } from '../../components/FailedValue';
 import { ResultGrid } from '../../components/ResultGrid';
 import { Banner } from '../../components/ui';
 import { BAND_LABEL, CLASS_BANDS } from '../../domain/bandText';
@@ -27,7 +27,7 @@ export function ClassificationTab({
     return (
       <View>
         <Banner>{HOUSE_MONEY_TEXT}</Banner>
-        <BandLegend bands={CLASS_BANDS} />
+        <BandLegend bands={CLASS_BANDS} limits={result.formula} />
       </View>
     );
   }
@@ -43,9 +43,9 @@ export function ClassificationTab({
         <BandGridChart
           summary="Classification by % sold and target sell rate"
           thresholds={[
-            CLASS_THRESHOLDS.costRecovered,
-            CLASS_THRESHOLDS.profitLocked,
-            CLASS_THRESHOLDS.overLiquidation,
+            result.formula.classThresholds.costRecovered,
+            result.formula.classThresholds.profitLocked,
+            result.formula.classThresholds.overLiquidation,
           ]}
           bands={CLASS_BANDS}
           min={0}
@@ -66,21 +66,26 @@ export function ClassificationTab({
           cellHeight={74}
           describeCell={(i, j) => {
             const c = grid[i]![j]!;
-            const { m, band } = c.value;
-            return `${formatPercent(c.step)} sold at ${formatPrice(c.tsr)}: M ${m === null ? '—' : formatMultiple(m)}${band ? `, ${BAND_LABEL[band]}` : ''}`;
+            const { m, band, failure } = c.value;
+            const v = m === null ? failureText(failure?.reason) : `M ${formatMultiple(m)}`;
+            return `${formatPercent(c.step)} sold at ${formatPrice(c.tsr)}: ${v}${band ? `, ${BAND_LABEL[band]}` : ''}`;
           }}
           renderCell={(i, j) => {
-            const { m, band } = grid[i]![j]!.value;
+            const { m, band, failure } = grid[i]![j]!.value;
             return (
               <>
-                <Text style={styles.value}>{m === null ? '—' : formatMultiple(m)}</Text>
+                {m === null ? (
+                  <FailedValue reason={failure?.reason} style={styles.value} />
+                ) : (
+                  <Text style={styles.value}>{formatMultiple(m)}</Text>
+                )}
                 {band ? <BandChip band={band} small /> : null}
               </>
             );
           }}
         />
       )}
-      <BandLegend bands={CLASS_BANDS} />
+      <BandLegend bands={CLASS_BANDS} limits={result.formula} />
     </View>
   );
 }

@@ -65,6 +65,19 @@ export function SettingsScreen({ navigation }: ScreenProps<'Settings'>) {
           onPress={() => navigation.navigate('StockPicker')}
         />
       </Card>
+      <Card title="Formulas">
+        <Text style={styles.hint}>
+          {data.formulaProfile
+            ? `Custom app-wide formulas, revision ${data.formulaProfile.revision}.`
+            : 'Using the workbook formulas (Stocks-Projection.xlsx).'}
+        </Text>
+        <View style={{ height: space.sm }} />
+        <Button
+          kind="secondary"
+          title="Edit formulas"
+          onPress={() => navigation.navigate('Formulas')}
+        />
+      </Card>
       <Card title="About">
         <Text style={styles.about}>{`App version ${appConfig.expo.version}`}</Text>
         <Text style={styles.about}>{`Calculation version ${CALC_VERSION}`}</Text>

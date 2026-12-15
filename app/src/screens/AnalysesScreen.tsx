@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../components/Text';
 import type { CalcResult } from '../calc/types';
@@ -13,15 +13,15 @@ import type { ResolvedStock } from '../catalog/links';
 import { Donut } from '../charts/Donut';
 import { Disclaimer } from '../components/Disclaimer';
 import { ViewToggle } from '../components/ViewToggle';
+import { CustomFormulaMarker } from '../components/CustomFormulaMarker';
 import { FadeIn } from '../components/FadeIn';
 import { IconButton } from '../components/IconButton';
 import { StockBadge } from '../components/StockBadge';
 import { Banner, Button, Card, KeyValue } from '../components/ui';
-import { safeCalculate } from '../domain/helpers';
 import type { AnalysisKey } from '../domain/types';
 import { formatMoney, formatPrice, formatShares } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
-import { usePosition, usePreferences, useStock } from '../state/AppState';
+import { useCalculation, usePosition, usePreferences, useStock } from '../state/AppState';
 import { makeStyles, space } from '../theme';
 import { ClassificationTab } from './analyses/ClassificationTab';
 import { LiquidationTab } from './analyses/LiquidationTab';
@@ -141,10 +141,7 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
   const [prefs, setPrefs] = usePreferences();
   const stock = useStock(position?.stockRef);
   const view = prefs.analysisView[TAB_KEY[tab]];
-  const outcome = useMemo(
-    () => (position ? safeCalculate(position, whatIf) : null),
-    [position, whatIf],
-  );
+  const outcome = useCalculation(position, whatIf);
 
   const exists = !!position;
   const name = position?.name;
@@ -180,7 +177,7 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
     );
   }
 
-  const toFormulas = () => navigation.navigate('FormulaInfo');
+  const toFormulas = () => navigation.navigate('FormulaInfo', { positionId });
   const result = outcome.result;
 
   let body;
@@ -235,6 +232,7 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
             />
           ) : null}
         </View>
+        <CustomFormulaMarker trace={result.formula} onPress={toFormulas} />
         <FadeIn key={tab}>
           {tab === 'Projection' ? (
             <ProjectionTab result={shown} position={position} view={view} />

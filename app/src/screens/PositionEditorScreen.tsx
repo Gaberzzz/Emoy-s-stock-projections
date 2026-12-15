@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Text';
 import { NumberField } from '../components/NumberField';
@@ -13,7 +13,6 @@ import {
   validateSoldSteps,
   validateTargetSellRates,
 } from '../calc/validate';
-import { safeCalculate } from '../domain/helpers';
 import { DEFAULT_SOLD_STEPS, type Lot } from '../domain/types';
 import {
   formatMoney,
@@ -23,7 +22,7 @@ import {
   parseNumber,
 } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
-import { useActions, usePosition, useStock } from '../state/AppState';
+import { useActions, useCalculation, usePosition, useStock } from '../state/AppState';
 import { makeStyles, space } from '../theme';
 
 /** Parses text and validates it; returns [value, error]. */
@@ -149,7 +148,7 @@ export function PositionEditorScreen({ route, navigation }: ScreenProps<'Positio
   const [threshold, setThreshold] = useState(position ? String(position.profitZoneThreshold) : '');
   const [thresholdError, setThresholdError] = useState<string | null>(null);
 
-  const outcome = useMemo(() => (position ? safeCalculate(position) : null), [position]);
+  const outcome = useCalculation(position);
   const stock = useStock(position?.stockRef);
 
   if (!position) {
@@ -241,6 +240,27 @@ export function PositionEditorScreen({ route, navigation }: ScreenProps<'Positio
             <Text style={styles.stockName}>{stock ? stock.name : 'None — tap to choose'}</Text>
           </View>
           <Text style={styles.stockChange}>{stock ? 'Change' : 'Choose'}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Use custom formulas for this position"
+          accessibilityHint={
+            position.formulaOverride
+              ? `This position has its own formulas, revision ${position.formulaOverride.revision}.`
+              : 'This position uses the app formulas.'
+          }
+          onPress={() => navigation.navigate('Formulas', { positionId: position.id })}
+          style={styles.stockRow}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={styles.stockLabel}>Formulas</Text>
+            <Text style={styles.stockName}>
+              {position.formulaOverride
+                ? `Own formulas · revision ${position.formulaOverride.revision}`
+                : 'Same as the app'}
+            </Text>
+          </View>
+          <Text style={styles.stockChange}>Edit</Text>
         </Pressable>
       </Card>
 

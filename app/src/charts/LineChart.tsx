@@ -10,7 +10,22 @@ import { compactNumber, linear, niceTicks } from './scale';
 export interface LineSeries {
   key: string;
   label: string;
-  values: number[];
+  /** null = no value at that x (a custom formula failed); the line breaks there. */
+  values: (number | null)[];
+}
+
+/** Runs of consecutive values, so a missing value breaks the line instead of bridging it. */
+function segments(values: (number | null)[]): { i: number; v: number }[][] {
+  const out: { i: number; v: number }[][] = [];
+  let run: { i: number; v: number }[] = [];
+  values.forEach((v, i) => {
+    if (v === null) {
+      if (run.length) out.push(run);
+      run = [];
+    } else run.push({ i, v });
+  });
+  if (run.length) out.push(run);
+  return out;
 }
 
 const HEIGHT = 220;
@@ -40,7 +55,7 @@ export function LineChart({
   const [selected, setSelected] = useState<number | null>(null);
   const shown = series.slice(0, MAX_SERIES);
   const hidden = series.length - shown.length;
-  const all = shown.flatMap((s) => s.values);
+  const all = shown.flatMap((s) => s.values.filter((v): v is number => v !== null));
   const ticks = niceTicks(Math.min(...all, 0), Math.max(...all, 0));
   const y = linear({ min: ticks[0]!, max: ticks[ticks.length - 1]! }, HEIGHT - PAD.bottom, PAD.top);
 
@@ -52,9 +67,9 @@ export function LineChart({
 
   const describe = (i: number) =>
     `${xLabels[i]} sold: ${shown
-      .map((s) => ({ label: s.label, v: s.values[i] ?? 0 }))
-      .sort((a, b) => b.v - a.v)
-      .map((e) => `${e.label} ${formatValue(e.v)}`)
+      .map((s) => ({ label: s.label, v: s.values[i] ?? null }))
+      .sort((a, b) => (b.v ?? -Infinity) - (a.v ?? -Infinity))
+      .map((e) => `${e.label} ${e.v === null ? 'not calculated' : formatValue(e.v)}`)
       .join('; ')}`;
 
   return (
@@ -113,28 +128,32 @@ export function LineChart({
             {shown.map((s, si) => {
               const color = t.chart.series[si]!;
               return [
-                <Polyline
-                  key={`l${s.key}`}
-                  testID={`line-${s.key}`}
-                  points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ')}
-                  fill="none"
-                  stroke={color}
-                  strokeWidth={2}
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                />,
-                ...s.values.map((v, i) => (
-                  <Circle
-                    key={`p${s.key}-${i}`}
-                    testID={`point-${s.key}-${i}`}
-                    cx={x(i)}
-                    cy={y(v)}
-                    r={4}
-                    fill={color}
-                    stroke={t.chart.surface}
+                ...segments(s.values).map((seg, k) => (
+                  <Polyline
+                    key={`l${s.key}-${k}`}
+                    testID={k === 0 ? `line-${s.key}` : `line-${s.key}-${k}`}
+                    points={seg.map((p) => `${x(p.i)},${y(p.v)}`).join(' ')}
+                    fill="none"
+                    stroke={color}
                     strokeWidth={2}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
                   />
                 )),
+                ...s.values.map((v, i) =>
+                  v === null ? null : (
+                    <Circle
+                      key={`p${s.key}-${i}`}
+                      testID={`point-${s.key}-${i}`}
+                      cx={x(i)}
+                      cy={y(v)}
+                      r={4}
+                      fill={color}
+                      stroke={t.chart.surface}
+                      strokeWidth={2}
+                    />
+                  ),
+                ),
               ];
             })}
           </Svg>

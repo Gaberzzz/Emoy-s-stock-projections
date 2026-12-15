@@ -9,7 +9,8 @@ export interface Bar {
   key: string;
   /** Category label under the bar, e.g. "4.53". */
   label: string;
-  value: number;
+  /** null = no value (e.g. a custom formula failed): no bar, "—" at the baseline. */
+  value: number | null;
   /** Full text for screen readers and the callout; uses the table's formatted value. */
   description: string;
   /** Short text at the bar tip (shown when there are few bars). */
@@ -28,7 +29,7 @@ const TIP_LABEL_LIMIT = 8;
 export function BarChart({ bars, summary }: { bars: Bar[]; summary: string }) {
   const t = useTheme();
   const [selected, setSelected] = useState<string | null>(null);
-  const values = bars.map((b) => b.value);
+  const values = bars.flatMap((b) => (b.value === null ? [] : [b.value]));
   const ticks = niceTicks(Math.min(...values, 0), Math.max(...values, 0));
   const domain = { min: ticks[0]!, max: ticks[ticks.length - 1]! };
   const y = linear(domain, HEIGHT - PAD.bottom, PAD.top);
@@ -76,6 +77,30 @@ export function BarChart({ bars, summary }: { bars: Bar[]; summary: string }) {
             ))}
             {bars.map((b, i) => {
               const x = x0(i) + (band - barW) / 2;
+              if (b.value === null)
+                return [
+                  <SvgText
+                    key={`n${b.key}`}
+                    testID={`bar-missing-${b.key}`}
+                    x={x + barW / 2}
+                    y={zeroY - 6}
+                    fontSize={12}
+                    fill={t.chart.inkSecondary}
+                    textAnchor="middle"
+                  >
+                    —
+                  </SvgText>,
+                  <SvgText
+                    key={`l${b.key}`}
+                    x={x + barW / 2}
+                    y={HEIGHT - 8}
+                    fontSize={11}
+                    fill={t.chart.inkSecondary}
+                    textAnchor="middle"
+                  >
+                    {b.label}
+                  </SvgText>,
+                ];
               const up = b.value >= 0;
               const fill = up ? t.chart.positive : t.chart.negative;
               const tipY = up ? y(b.value) - 6 : y(b.value) + 14;

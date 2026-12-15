@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import { Text } from '../../components/Text';
 import type { CalcResult } from '../../calc/types';
 import type { AnalysisView } from '../../domain/types';
+import { failureText } from '../../components/FailedValue';
 import { MoneyText } from '../../components/MoneyText';
 import { ResultGrid } from '../../components/ResultGrid';
 import { formatMoney, formatPercent, formatPrice } from '../../format/format';
@@ -19,6 +20,7 @@ export function LiquidationTab({
   const grid = result.liquidation;
   const steps = grid.map((row) => row[0]?.step ?? 0);
   const tsrs = grid[0]?.map((c) => c.tsr) ?? [];
+  const failure = (i: number, j: number) => result.liquidationFailures?.[`${i},${j}`]?.reason;
   return (
     <View>
       <Text style={styles.intro}>
@@ -32,9 +34,12 @@ export function LiquidationTab({
           tsrs={tsrs}
           describeCell={(i, j) => {
             const c = grid[i]![j]!;
-            return `${formatPercent(c.step)} sold at ${formatPrice(c.tsr)}: ${formatMoney(c.value)}`;
+            const v = c.value === null ? failureText(failure(i, j)) : formatMoney(c.value);
+            return `${formatPercent(c.step)} sold at ${formatPrice(c.tsr)}: ${v}`;
           }}
-          renderCell={(i, j) => <MoneyText value={grid[i]![j]!.value} style={styles.value} />}
+          renderCell={(i, j) => (
+            <MoneyText value={grid[i]![j]!.value} failure={failure(i, j)} style={styles.value} />
+          )}
         />
       )}
     </View>

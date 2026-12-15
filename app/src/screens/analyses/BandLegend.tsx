@@ -3,16 +3,18 @@ import { View } from 'react-native';
 import { Text } from '../../components/Text';
 import type { ClassBand, PlayBand } from '../../calc/types';
 import { BandChip } from '../../components/BandChip';
-import { bandRule } from '../../domain/bandText';
+import { bandRule, type BandLimits } from '../../domain/bandText';
 import { makeStyles, space } from '../../theme';
 
 /** Tappable legend: tapping a band shows its rule in plain language (US2 scenario 4). */
 export function BandLegend({
   bands,
   profitZoneThreshold,
+  limits,
 }: {
   bands: (ClassBand | PlayBand)[];
   profitZoneThreshold?: number;
+  limits?: BandLimits;
 }) {
   const styles = useStyles();
   const [selected, setSelected] = useState<ClassBand | PlayBand | null>(null);
@@ -26,7 +28,7 @@ export function BandLegend({
       </View>
       {selected ? (
         <Text style={styles.rule} accessibilityLiveRegion="polite">
-          {bandRule(selected, profitZoneThreshold)}
+          {bandRule(selected, profitZoneThreshold, limits)}
         </Text>
       ) : null}
     </View>

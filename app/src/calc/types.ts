@@ -1,3 +1,7 @@
+import type { ClassThresholds, FormulaKey } from '../domain/types';
+import type { FailureReason } from './formula/evaluate';
+import type { EffectiveProfile, FormulaSource } from './profile';
+
 /**
  * Calculation engine contract: specs/001-stock-projection-app/contracts/calc-engine.md
  */
@@ -9,6 +13,8 @@ export interface CalcInput {
   targetSellRates: number[];
   soldSteps: number[];
   profitZoneThreshold: number;
+  /** The formulas to use (002); omitted → the workbook defaults. */
+  formulas?: EffectiveProfile;
 }
 
 export type ClassBand =
@@ -22,12 +28,30 @@ export interface Cell<T> {
   value: T;
 }
 
+/** A calculated value; null when it could not be worked out (see the failure next to it). */
+export type Num = number | null;
+
+export interface CalcFailure {
+  reason: FailureReason;
+}
+
 export interface ProjectionRow {
   tsr: number;
-  grossProfit: number;
-  netProfit: number;
-  rateDiffPosition: number | null;
-  rateDiffPerLot: number[];
+  grossProfit: Num;
+  netProfit: Num;
+  rateDiffPosition: Num;
+  rateDiffPerLot: Num[];
+  failures?: Partial<Record<'GP' | 'NP' | 'RD', CalcFailure>>;
+}
+
+/** Which formulas produced a result, so every number traces to a version (002 FR-033). */
+export interface FormulaTrace {
+  calcVersion: string;
+  source: FormulaSource;
+  revision: number;
+  customKeys: FormulaKey[];
+  classThresholds: ClassThresholds;
+  breakevenFloor: number;
 }
 
 /** How the position's purchase cost splits (002 data-model.md "Cost split"). */
@@ -49,10 +73,13 @@ export interface CalcResult {
   netExpense: number;
   weightedAp: number | null;
   projection: ProjectionRow[];
-  liquidation: Cell<number>[][];
-  classification: Cell<{ m: number | null; band: ClassBand | null }>[][];
-  toPlay: Cell<{ x: number; band: PlayBand }>[][];
+  liquidation: Cell<Num>[][];
+  /** Why a liquidation cell is null, keyed "row,col". */
+  liquidationFailures?: Record<string, CalcFailure>;
+  classification: Cell<{ m: Num; band: ClassBand | null; failure?: CalcFailure }>[][];
+  toPlay: Cell<{ x: Num; band: PlayBand | null; failure?: CalcFailure }>[][];
   costSplit: CostSplit;
+  formula: FormulaTrace;
 }
 
 export interface ValidationIssue {

@@ -3,6 +3,7 @@ import { Text } from '../../components/Text';
 import type { CalcResult } from '../../calc/types';
 import type { AnalysisView } from '../../domain/types';
 import { BandChip } from '../../components/BandChip';
+import { failureText } from '../../components/FailedValue';
 import { MoneyText } from '../../components/MoneyText';
 import { ResultGrid } from '../../components/ResultGrid';
 import { BAND_LABEL, PLAY_BANDS } from '../../domain/bandText';
@@ -17,6 +18,7 @@ export function ToPlayTab({
   view = 'table',
 }: {
   result: CalcResult;
+  /** The band floor is result.formula.breakevenFloor (0 unless customised). */
   profitZoneThreshold: number;
   view?: AnalysisView;
 }) {
@@ -33,14 +35,14 @@ export function ToPlayTab({
       {view === 'chart' ? (
         <BandGridChart
           summary="To Play by % sold and target sell rate"
-          thresholds={[0, profitZoneThreshold]}
+          thresholds={[result.formula.breakevenFloor, profitZoneThreshold]}
           bands={PLAY_BANDS}
           cells={grid.map((row) =>
             row.map((c) => ({
               step: c.step,
               tsr: c.tsr,
               value: c.value.x,
-              text: formatMoney(c.value.x),
+              text: c.value.x === null ? '—' : formatMoney(c.value.x),
               band: c.value.band,
             })),
           )}
@@ -52,20 +54,26 @@ export function ToPlayTab({
           cellHeight={74}
           describeCell={(i, j) => {
             const c = grid[i]![j]!;
-            return `${formatPercent(c.step)} sold at ${formatPrice(c.tsr)}: ${formatMoney(c.value.x)}, ${BAND_LABEL[c.value.band]}`;
+            const { x, band, failure } = c.value;
+            const v = x === null ? failureText(failure?.reason) : formatMoney(x);
+            return `${formatPercent(c.step)} sold at ${formatPrice(c.tsr)}: ${v}${band ? `, ${BAND_LABEL[band]}` : ''}`;
           }}
           renderCell={(i, j) => {
-            const { x, band } = grid[i]![j]!.value;
+            const { x, band, failure } = grid[i]![j]!.value;
             return (
               <>
-                <MoneyText value={x} signed style={styles.value} />
-                <BandChip band={band} small />
+                <MoneyText value={x} failure={failure?.reason} signed style={styles.value} />
+                {band ? <BandChip band={band} small /> : null}
               </>
             );
           }}
         />
       )}
-      <BandLegend bands={PLAY_BANDS} profitZoneThreshold={profitZoneThreshold} />
+      <BandLegend
+        bands={PLAY_BANDS}
+        profitZoneThreshold={profitZoneThreshold}
+        limits={result.formula}
+      />
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import type { CalcResult } from '../../calc/types';
 import { BarChart } from '../../charts/BarChart';
+import { failureText } from '../../components/FailedValue';
 import { compactNumber } from '../../charts/scale';
 import { formatMoney, formatPrice } from '../../format/format';
 
@@ -12,8 +13,12 @@ export function ProjectionChart({ result }: { result: CalcResult }) {
         key: String(row.tsr),
         label: formatPrice(row.tsr),
         value: row.netProfit,
-        tipText: compactNumber(Math.round(row.netProfit)),
-        description: `Net profit if all sold at ${formatPrice(row.tsr)}: ${formatMoney(row.netProfit)}`,
+        tipText: row.netProfit === null ? undefined : compactNumber(Math.round(row.netProfit)),
+        description: `Net profit if all sold at ${formatPrice(row.tsr)}: ${
+          row.netProfit === null
+            ? failureText(row.failures?.NP?.reason)
+            : formatMoney(row.netProfit)
+        }`,
       }))}
     />
   );

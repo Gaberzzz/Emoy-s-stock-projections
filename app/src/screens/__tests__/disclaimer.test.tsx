@@ -22,7 +22,8 @@ describe('Disclaimer and formula link on every analysis screen (FR-012, Principl
       await fireEvent.press(screen.getByRole('tab', { name: tab }));
       expect(screen.getByText(/not financial advice/)).toBeOnTheScreen();
       await fireEvent.press(screen.getByText(`Formulas & version (v${CALC_VERSION})`));
-      expect(navigation.navigate).toHaveBeenCalledWith('FormulaInfo');
+      // 002: the link shows the formulas in effect for this position.
+      expect(navigation.navigate).toHaveBeenCalledWith('FormulaInfo', { positionId: 'p1' });
     },
   );
 

@@ -6,7 +6,8 @@ export type RootStackParamList = {
   PositionEditor: { positionId: string };
   Analyses: { positionId: string; whatIf?: WhatIfSale };
   Sales: { positionId: string };
-  FormulaInfo: undefined;
+  FormulaInfo: { positionId?: string } | undefined;
+  Formulas: { positionId?: string } | undefined;
   Settings: undefined;
   StockPicker: { positionId?: string } | undefined;
   CustomStockEditor: { stockId?: string; positionId?: string } | undefined;

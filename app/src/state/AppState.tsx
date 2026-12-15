@@ -17,7 +17,7 @@ import { AppState as RNAppState } from 'react-native';
 import { findSaleConflict } from '../calc/sales';
 import { resolveStock, type ResolvedStock } from '../catalog/links';
 import { examplePosition } from '../domain/examples';
-import { newId, nowIso } from '../domain/helpers';
+import { newId, nowIso, safeCalculate, type CalcOutcome } from '../domain/helpers';
 import { newPosition } from '../domain/position';
 import {
   emptyAppData,
@@ -30,7 +30,14 @@ import {
   type WhatIfSale,
 } from '../domain/types';
 import type { Repository } from '../storage/repository';
-import { reducer, type Action, type PositionPatch, type PreferencesPatch } from './reducer';
+import {
+  reducer,
+  type Action,
+  type FormulaDraft,
+  type FormulaScope,
+  type PositionPatch,
+  type PreferencesPatch,
+} from './reducer';
 
 export const SAVE_DEBOUNCE_MS = 400;
 
@@ -138,6 +145,18 @@ export function usePreferences(): [Preferences, (patch: PreferencesPatch) => voi
     [dispatch],
   );
   return [data.preferences, set];
+}
+
+/** Calculates a position with the app's formulas (and its own override); never throws. */
+export function useCalculation(
+  position: Position | undefined,
+  whatIf?: WhatIfSale,
+): CalcOutcome | null {
+  const appProfile = useAppState().data.formulaProfile;
+  return useMemo(
+    () => (position ? safeCalculate(position, whatIf, appProfile) : null),
+    [position, whatIf, appProfile],
+  );
 }
 
 /** The stock a position links to, ready to draw and open; null when unset or gone. */
@@ -254,6 +273,12 @@ export function useActions() {
       },
       setLinkOverride(ticker: string, url: string | null) {
         dispatch({ type: 'setLinkOverride', ticker, url });
+      },
+      saveFormulas(scope: FormulaScope, draft: FormulaDraft) {
+        dispatch({ type: 'saveFormulas', scope, draft, now: nowIso() });
+      },
+      resetFormulas(scope: FormulaScope) {
+        dispatch({ type: 'resetFormulas', scope, now: nowIso() });
       },
     };
   }, [data, dispatch]);

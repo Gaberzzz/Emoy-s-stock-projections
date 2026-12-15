@@ -3,6 +3,7 @@
  * Used when loading from storage and before saving.
  */
 import { isCatalogTicker } from '../catalog/usStocks';
+import { compile } from '../calc/formula/evaluate';
 import { findSaleConflict } from '../calc/sales';
 import {
   validateCapitalNote,
@@ -24,6 +25,10 @@ import {
   preferencesProblem,
   stockRefProblem,
 } from './validateV2';
+
+/** Stored formulas must still compile (002 FR-030). */
+const compiles = (key: Parameters<typeof compile>[0], src: string) =>
+  compile(key, src).ok ? null : 'does not compile';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const isStr = (v: unknown): v is string => typeof v === 'string';
@@ -74,7 +79,7 @@ export function positionProblem(
   if (findSaleConflict(typed.lots, typed.sales)) return 'sales exceed shares held';
   const refProblem = stockRefProblem(p.stockRef ?? null, customStocks);
   if (refProblem) return refProblem.includes('stockRef') ? refProblem : `stockRef: ${refProblem}`;
-  const fp = formulaProfileProblem(p.formulaOverride ?? null);
+  const fp = formulaProfileProblem(p.formulaOverride ?? null, compiles);
   if (fp) return `formulaOverride: ${fp}`;
   return null;
 }
@@ -94,7 +99,7 @@ export function appDataProblem(d: unknown, schemaVersion: number): string | null
   if (!uniqueIds(d.customStocks as { id: string }[])) return 'duplicate custom stock ids';
   const lo = linkOverridesProblem(d.catalogLinkOverrides, isCatalogTicker);
   if (lo) return lo;
-  const fp = formulaProfileProblem(d.formulaProfile ?? null);
+  const fp = formulaProfileProblem(d.formulaProfile ?? null, compiles);
   if (fp) return `formulaProfile: ${fp}`;
   if (d.formulaProfile === undefined) return 'formulaProfile missing';
   const stocks = d.customStocks as CustomStock[];

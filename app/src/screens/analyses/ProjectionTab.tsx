@@ -34,16 +34,30 @@ export function ProjectionTab({
         result.projection.map((row) => (
           <Card key={row.tsr} title={`If all sold @ ${formatPrice(row.tsr)}`}>
             <KeyValue label="Gross profit (GP)">
-              <MoneyText value={row.grossProfit} style={styles.value} />
+              <MoneyText
+                value={row.grossProfit}
+                failure={row.failures?.GP?.reason}
+                style={styles.value}
+              />
             </KeyValue>
             <KeyValue label="Net profit (NP)">
-              <MoneyText value={row.netProfit} signed style={styles.value} />
+              <MoneyText
+                value={row.netProfit}
+                failure={row.failures?.NP?.reason}
+                signed
+                style={styles.value}
+              />
             </KeyValue>
             <KeyValue label="Rate diff vs. average (RD)">
-              {row.rateDiffPosition === null ? (
+              {row.rateDiffPosition === null && !row.failures?.RD ? (
                 '—'
               ) : (
-                <MoneyText value={row.rateDiffPosition} signed style={styles.value} />
+                <MoneyText
+                  value={row.rateDiffPosition}
+                  failure={row.failures?.RD?.reason}
+                  signed
+                  style={styles.value}
+                />
               )}
             </KeyValue>
             {perLot

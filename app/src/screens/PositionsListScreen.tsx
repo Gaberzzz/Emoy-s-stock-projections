@@ -8,12 +8,17 @@ import { OverflowMenu } from '../components/OverflowMenu';
 import { SortSheet } from '../components/SortSheet';
 import { StockBadge } from '../components/StockBadge';
 import { Banner, Button, Card } from '../components/ui';
-import { safeCalculate } from '../domain/helpers';
 import { sortLabel, sortPositions } from '../domain/sort';
 import type { Position } from '../domain/types';
 import { formatMoney, formatShares } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
-import { useActions, useAppState, usePreferences, useStock } from '../state/AppState';
+import {
+  useActions,
+  useAppState,
+  useCalculation,
+  usePreferences,
+  useStock,
+} from '../state/AppState';
 import { makeStyles, space, useReducedMotion } from '../theme';
 
 function PositionRow({
@@ -30,7 +35,7 @@ function PositionRow({
   onDelete: () => void;
 }) {
   const styles = useStyles();
-  const r = safeCalculate(position).result;
+  const r = useCalculation(position)?.result ?? null;
   const stock = useStock(position.stockRef);
   const summary = r
     ? `${formatShares(r.totalShares)} shares · NE ${formatMoney(r.netExpense)}`

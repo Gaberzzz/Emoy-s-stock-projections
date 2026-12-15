@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AnalysesScreen } from '../screens/AnalysesScreen';
 import { CustomStockEditorScreen } from '../screens/CustomStockEditorScreen';
 import { FormulaInfoScreen } from '../screens/FormulaInfoScreen';
+import { FormulasScreen } from '../screens/FormulasScreen';
 import { PositionEditorScreen } from '../screens/PositionEditorScreen';
 import { PositionsListScreen } from '../screens/PositionsListScreen';
 import { SalesScreen } from '../screens/SalesScreen';
@@ -53,6 +54,7 @@ export function RootNavigator() {
           options={{ title: 'Formulas & legend' }}
         />
         <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings' }} />
+        <Stack.Screen name="Formulas" component={FormulasScreen} options={{ title: 'Formulas' }} />
         <Stack.Screen
           name="StockPicker"
           component={StockPickerScreen}

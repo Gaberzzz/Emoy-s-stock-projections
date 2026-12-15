@@ -4,12 +4,17 @@
  */
 import { sortedUnique } from '../domain/position';
 import { isCatalogTicker } from '../catalog/usStocks';
+import { checkForSave, isDefaultFormula } from '../calc/formula/evaluate';
 import {
   LIMITS,
   type AnalysisKey,
   type AnalysisView,
   type AppData,
+  FORMULA_KEYS,
+  type ClassThresholds,
   type CustomStock,
+  type FormulaKey,
+  type FormulaProfile,
   type Lot,
   type Position,
   type Preferences,
@@ -17,7 +22,12 @@ import {
   type StockRef,
 } from '../domain/types';
 import { validateUrl } from '../domain/url';
-import { customStockProblem, preferencesProblem, stockRefProblem } from '../domain/validateV2';
+import {
+  customStockProblem,
+  preferencesProblem,
+  stockRefProblem,
+  validateClassThresholds,
+} from '../domain/validateV2';
 import {
   validateCapitalNote,
   validateLotCount,
@@ -55,7 +65,43 @@ export type Action =
   | { type: 'updateCustomStock'; stock: CustomStock }
   | { type: 'removeCustomStock'; id: string; now: string }
   | { type: 'setStockRef'; positionId: string; now: string; stockRef: StockRef | null }
-  | { type: 'setLinkOverride'; ticker: string; url: string | null };
+  | { type: 'setLinkOverride'; ticker: string; url: string | null }
+  | { type: 'saveFormulas'; scope: FormulaScope; now: string; draft: FormulaDraft }
+  | { type: 'resetFormulas'; scope: FormulaScope; now: string };
+
+/** Where custom formulas apply: the whole app, or one position (002 FR-030a). */
+export type FormulaScope = { kind: 'app' } | { kind: 'position'; positionId: string };
+
+/** What the Formulas screen saves; revision and date are set by the reducer. */
+export interface FormulaDraft {
+  expressions: Partial<Record<FormulaKey, string>>;
+  classThresholds: ClassThresholds;
+  breakevenFloor: number;
+}
+
+/** Returns the profile to store, or null when the draft is invalid. */
+function buildProfile(
+  draft: FormulaDraft,
+  previous: FormulaProfile | null,
+  now: string,
+): FormulaProfile | null {
+  const expressions: Partial<Record<FormulaKey, string>> = {};
+  for (const key of FORMULA_KEYS) {
+    const src = draft.expressions[key];
+    if (src === undefined) continue;
+    if (!checkForSave(key, src).ok) return null;
+    if (!isDefaultFormula(key, src)) expressions[key] = src.trim();
+  }
+  if (validateClassThresholds(draft.classThresholds)) return null;
+  if (!Number.isFinite(draft.breakevenFloor)) return null;
+  return {
+    expressions,
+    classThresholds: { ...draft.classThresholds },
+    breakevenFloor: draft.breakevenFloor,
+    revision: (previous?.revision ?? 0) + 1,
+    updatedAt: now,
+  };
+}
 
 function lotIsValid(lot: Lot): boolean {
   return validateShares(lot.shares) === null && validatePrice(lot.averagePrice) === null;
@@ -233,6 +279,28 @@ export function reducer(state: AppData, action: Action): AppData {
       else if (validateUrl(action.url) === null) overrides[action.ticker] = action.url.trim();
       else return state;
       return { ...state, catalogLinkOverrides: overrides };
+    }
+
+    case 'saveFormulas': {
+      const { scope, draft, now } = action;
+      if (scope.kind === 'app') {
+        const profile = buildProfile(draft, state.formulaProfile, now);
+        return profile ? { ...state, formulaProfile: profile } : state;
+      }
+      const target = state.positions.find((p) => p.id === scope.positionId);
+      if (!target) return state;
+      const profile = buildProfile(draft, target.formulaOverride, now);
+      if (!profile) return state;
+      return mapPosition(state, scope.positionId, now, (p) => ({ ...p, formulaOverride: profile }));
+    }
+
+    case 'resetFormulas': {
+      const { scope, now } = action;
+      if (scope.kind === 'app')
+        return state.formulaProfile === null ? state : { ...state, formulaProfile: null };
+      return mapPosition(state, scope.positionId, now, (p) =>
+        p.formulaOverride === null ? null : { ...p, formulaOverride: null },
+      );
     }
   }
 }
