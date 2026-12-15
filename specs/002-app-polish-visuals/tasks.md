@@ -62,23 +62,23 @@ same value and band as the table (spec US1, quickstart step 1).
 
 > Write these tests FIRST and see them FAIL before implementation
 
-- [ ] T011 [P] [US1] Failing tests for `costSplit` per contracts/calc-engine-v1.1.md (KEEL: grossCost 1,800, recovered 0, atRisk 1,800; 100 @ 3.53 + 181 @ 1.80 with sale 120 @ 4.53: recovered 543.60, atRisk 135.20; a house-money case with houseMoneyProfit > 0) in `app/src/calc/__tests__/cost-split.test.ts`
-- [ ] T012 [P] [US1] Failing tests for `BarChart` (one bar per value, zero line, negative bars use the loss color, each bar's accessibility label equals `formatMoney` of its value, one-bar case) in `app/src/charts/__tests__/BarChart.test.tsx`
-- [ ] T013 [P] [US1] Failing tests for `LineChart` (one series per TSR, points labelled with formatted values, single-step case) in `app/src/charts/__tests__/LineChart.test.tsx`
-- [ ] T014 [P] [US1] Failing tests for `HeatGrid` + `LevelGauge` (cell color = band color, label "value · band", tap reports the cell; gauge places M against the 1 / 1.5 / 2.5 ladder and x against 0 / threshold) in `app/src/charts/__tests__/HeatGrid.test.tsx`
-- [ ] T015 [P] [US1] Failing tests for `Donut` (slices proportional, zero-value slices omitted, text summary label) in `app/src/charts/__tests__/Donut.test.tsx`
-- [ ] T016 [P] [US1] Failing screen tests: Analyses shows a Table ⇄ Chart toggle per tab; with KEEL, Projection chart has 5 bars and the 4.53 bar reads "2,730.00"; To Play chart cell 20 % @ 8.53 reads "−94.00 · Capital Gap"; empty / fully-sold / house-money positions show the same state as the table; choice is saved in Preferences.analysisView, in `app/src/screens/__tests__/AnalysesCharts.test.tsx`
+- [X] T011 [P] [US1] Failing tests for `costSplit` per contracts/calc-engine-v1.1.md (KEEL: grossCost 1,800, recovered 0, atRisk 1,800; 100 @ 3.53 + 181 @ 1.80 with sale 120 @ 4.53: recovered 543.60, atRisk 135.20; a house-money case with houseMoneyProfit > 0) in `app/src/calc/__tests__/cost-split.test.ts`
+- [X] T012 [P] [US1] Failing tests for `BarChart` (one bar per value, zero line, negative bars use the loss color, each bar's accessibility label equals `formatMoney` of its value, one-bar case) in `app/src/charts/__tests__/BarChart.test.tsx`
+- [X] T013 [P] [US1] Failing tests for `LineChart` (one series per TSR, points labelled with formatted values, single-step case) in `app/src/charts/__tests__/LineChart.test.tsx`
+- [X] T014 [P] [US1] Failing tests for `HeatGrid` + `LevelGauge` (cell color = band color, label "value · band", tap reports the cell; gauge places M against the 1 / 1.5 / 2.5 ladder and x against 0 / threshold) in `app/src/charts/__tests__/HeatGrid.test.tsx`
+- [X] T015 [P] [US1] Failing tests for `Donut` (slices proportional, zero-value slices omitted, text summary label) in `app/src/charts/__tests__/Donut.test.tsx`
+- [X] T016 [P] [US1] Failing screen tests: Analyses shows a Table ⇄ Chart toggle per tab; with KEEL, Projection chart has 5 bars and the 4.53 bar reads "2,730.00"; To Play chart cell 20 % @ 8.53 reads "−94.00 · Capital Gap"; empty / fully-sold / house-money positions show the same state as the table; choice is saved in Preferences.analysisView, in `app/src/screens/__tests__/AnalysesCharts.test.tsx`
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] Add `costSplit` to `CalcResult` and compute it in `app/src/calc/types.ts` and `app/src/calc/calculate.ts` (pass T011; workbook fixture tests stay green)
-- [ ] T018 [P] [US1] Create `ChartFrame` (SVG `viewBox`, padding, axes, accessibility summary prop) in `app/src/charts/ChartFrame.tsx`
-- [ ] T019 [P] [US1] Implement `BarChart` with bars growing on first show via `Animated` and `motion()` (≤ 300 ms) in `app/src/charts/BarChart.tsx` (pass T012)
-- [ ] T020 [P] [US1] Implement `LineChart` with a legend and end labels in `app/src/charts/LineChart.tsx` (pass T013)
-- [ ] T021 [P] [US1] Implement `HeatGrid` and `LevelGauge` in `app/src/charts/HeatGrid.tsx` and `app/src/charts/LevelGauge.tsx` (pass T014)
-- [ ] T022 [P] [US1] Implement `Donut` in `app/src/charts/Donut.tsx` (pass T015)
-- [ ] T023 [US1] Add chart views `ProjectionChart`, `LiquidationChart`, `ClassificationChart`, `ToPlayChart` that map `CalcResult` to the chart components (research R2) in `app/src/screens/analyses/`
-- [ ] T024 [US1] Create a `ViewToggle` (Table / Chart) component in `app/src/components/ViewToggle.tsx` and wire it into each tab of `app/src/screens/AnalysesScreen.tsx`, reading and writing data-model.md Preferences.analysisView; add the position summary card with the cost `Donut` (pass T016)
+- [X] T017 [US1] Add `costSplit` to `CalcResult` and compute it in `app/src/calc/types.ts` and `app/src/calc/calculate.ts` (pass T011; workbook fixture tests stay green)
+- [X] T018 [P] [US1] Create `ChartFrame` (SVG `viewBox`, padding, axes, accessibility summary prop) in `app/src/charts/ChartFrame.tsx`
+- [X] T019 [P] [US1] Implement `BarChart` with bars growing on first show via `Animated` and `motion()` (≤ 300 ms) in `app/src/charts/BarChart.tsx` (pass T012)
+- [X] T020 [P] [US1] Implement `LineChart` with a legend and end labels in `app/src/charts/LineChart.tsx` (pass T013)
+- [X] T021 [P] [US1] Implement `HeatGrid` and `LevelGauge` in `app/src/charts/HeatGrid.tsx` and `app/src/charts/LevelGauge.tsx` (pass T014)
+- [X] T022 [P] [US1] Implement `Donut` in `app/src/charts/Donut.tsx` (pass T015)
+- [X] T023 [US1] Add chart views `ProjectionChart`, `LiquidationChart`, `ClassificationChart`, `ToPlayChart` that map `CalcResult` to the chart components (research R2) in `app/src/screens/analyses/`
+- [X] T024 [US1] Create a `ViewToggle` (Table / Chart) component in `app/src/components/ViewToggle.tsx` and wire it into each tab of `app/src/screens/AnalysesScreen.tsx`, reading and writing data-model.md Preferences.analysisView; add the position summary card with the cost `Donut` (pass T016)
 
 **Checkpoint**: Charts work for all four analyses and the summary, in the light theme.
 

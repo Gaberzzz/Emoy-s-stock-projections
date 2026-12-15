@@ -21,6 +21,8 @@ export function calculate(input: CalcInput): CalcResult {
     totalShares += lot.shares;
     netExpense += lot.shares * lot.averagePrice;
   }
+  const grossCost = netExpense;
+  const salesProceeds = input.sales.reduce((sum, s) => sum + s.shares * s.price, 0);
   input.sales.forEach((sale, i) => {
     if (sale.shares > totalShares + EPS) {
       throw new CalcInputError({
@@ -52,6 +54,12 @@ export function calculate(input: CalcInput): CalcResult {
     liquidation: [],
     classification: [],
     toPlay: [],
+    costSplit: {
+      grossCost,
+      recovered: Math.min(salesProceeds, grossCost),
+      atRisk: Math.max(grossCost - salesProceeds, 0),
+      houseMoneyProfit: Math.max(salesProceeds - grossCost, 0),
+    },
   };
   if (status === 'EMPTY' || status === 'FULLY_SOLD') return result;
 

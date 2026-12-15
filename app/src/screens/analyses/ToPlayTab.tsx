@@ -1,19 +1,23 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { CalcResult } from '../../calc/types';
+import type { AnalysisView } from '../../domain/types';
 import { BandChip } from '../../components/BandChip';
 import { MoneyText } from '../../components/MoneyText';
 import { ResultGrid } from '../../components/ResultGrid';
 import { BAND_LABEL, PLAY_BANDS } from '../../domain/bandText';
 import { formatMoney, formatPercent, formatPrice } from '../../format/format';
 import { colors, space } from '../../theme';
+import { BandGridChart } from './BandGridChart';
 import { BandLegend } from './BandLegend';
 
 export function ToPlayTab({
   result,
   profitZoneThreshold,
+  view = 'table',
 }: {
   result: CalcResult;
   profitZoneThreshold: number;
+  view?: AnalysisView;
 }) {
   const grid = result.toPlay;
   const steps = grid.map((row) => row[0]?.step ?? 0);
@@ -24,24 +28,41 @@ export function ToPlayTab({
         x = cash realized − net expense: what is left to play with after taking back 100% of your
         net expense (“house money” approach).
       </Text>
-      <ResultGrid
-        steps={steps}
-        tsrs={tsrs}
-        cellHeight={74}
-        describeCell={(i, j) => {
-          const c = grid[i]![j]!;
-          return `${formatPercent(c.step)} sold at ${formatPrice(c.tsr)}: ${formatMoney(c.value.x)}, ${BAND_LABEL[c.value.band]}`;
-        }}
-        renderCell={(i, j) => {
-          const { x, band } = grid[i]![j]!.value;
-          return (
-            <>
-              <MoneyText value={x} signed style={styles.value} />
-              <BandChip band={band} small />
-            </>
-          );
-        }}
-      />
+      {view === 'chart' ? (
+        <BandGridChart
+          summary="To Play by % sold and target sell rate"
+          thresholds={[0, profitZoneThreshold]}
+          bands={PLAY_BANDS}
+          cells={grid.map((row) =>
+            row.map((c) => ({
+              step: c.step,
+              tsr: c.tsr,
+              value: c.value.x,
+              text: formatMoney(c.value.x),
+              band: c.value.band,
+            })),
+          )}
+        />
+      ) : (
+        <ResultGrid
+          steps={steps}
+          tsrs={tsrs}
+          cellHeight={74}
+          describeCell={(i, j) => {
+            const c = grid[i]![j]!;
+            return `${formatPercent(c.step)} sold at ${formatPrice(c.tsr)}: ${formatMoney(c.value.x)}, ${BAND_LABEL[c.value.band]}`;
+          }}
+          renderCell={(i, j) => {
+            const { x, band } = grid[i]![j]!.value;
+            return (
+              <>
+                <MoneyText value={x} signed style={styles.value} />
+                <BandChip band={band} small />
+              </>
+            );
+          }}
+        />
+      )}
       <BandLegend bands={PLAY_BANDS} profitZoneThreshold={profitZoneThreshold} />
     </View>
   );

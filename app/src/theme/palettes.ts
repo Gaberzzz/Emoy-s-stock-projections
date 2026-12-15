@@ -26,9 +26,27 @@ export interface Colors {
   tabsBg: string;
 }
 
+/**
+ * Chart colours from the data-viz reference palette (validated for colour-blind separation on
+ * the matching surface). Categorical slots are used in fixed order, never cycled.
+ */
+export interface ChartColors {
+  surface: string;
+  /** Categorical slots 1–8. */
+  series: string[];
+  /** Diverging poles for gains and losses (blue ↔ red). */
+  positive: string;
+  negative: string;
+  grid: string;
+  axis: string;
+  ink: string;
+  inkSecondary: string;
+}
+
 export interface Palette {
   name: 'light' | 'dark';
   colors: Colors;
+  chart: ChartColors;
   /** Band chips and chart cells. Bands are always labelled in text too, never colour alone. */
   band: Record<Band, { bg: string; fg: string }>;
 }
@@ -52,6 +70,25 @@ export const light: Palette = {
     surfaceAlt: '#EEF1F5',
     stepBg: '#F6F7F9',
     tabsBg: '#E6E9EE',
+  },
+  chart: {
+    surface: '#FFFFFF',
+    series: [
+      '#257de0',
+      '#f47230',
+      '#00b894',
+      '#f2a600',
+      '#ee7fac',
+      '#008a17',
+      '#6a4ce2',
+      '#ec4647',
+    ],
+    positive: '#257de0',
+    negative: '#ec4647',
+    grid: '#e7e7e7',
+    axis: '#c2c2c2',
+    ink: '#191919',
+    inkSecondary: '#666666',
   },
   // Okabe–Ito colour-blind-safe hues as light tints with dark text.
   band: {

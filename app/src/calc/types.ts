@@ -30,6 +30,18 @@ export interface ProjectionRow {
   rateDiffPerLot: number[];
 }
 
+/** How the position's purchase cost splits (002 data-model.md "Cost split"). */
+export interface CostSplit {
+  /** Σ lot shares × lot price. */
+  grossCost: number;
+  /** Sale proceeds, capped at the cost. */
+  recovered: number;
+  /** max(NE, 0). */
+  atRisk: number;
+  /** max(−NE, 0): sale proceeds beyond the cost. */
+  houseMoneyProfit: number;
+}
+
 export interface CalcResult {
   calcVersion: string;
   status: CalcStatus;
@@ -40,6 +52,7 @@ export interface CalcResult {
   liquidation: Cell<number>[][];
   classification: Cell<{ m: number | null; band: ClassBand | null }>[][];
   toPlay: Cell<{ x: number; band: PlayBand }>[][];
+  costSplit: CostSplit;
 }
 
 export interface ValidationIssue {

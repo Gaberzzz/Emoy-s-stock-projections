@@ -1,11 +1,15 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { CalcResult } from '../calc/types';
+import { Donut } from '../charts/Donut';
 import { Disclaimer } from '../components/Disclaimer';
+import { ViewToggle } from '../components/ViewToggle';
 import { Banner, Button, Card, KeyValue, Row } from '../components/ui';
 import { safeCalculate } from '../domain/helpers';
+import type { AnalysisKey } from '../domain/types';
 import { formatMoney, formatPrice, formatShares } from '../format/format';
 import type { ScreenProps } from '../navigation/types';
-import { usePosition } from '../state/AppState';
+import { usePosition, usePreferences } from '../state/AppState';
 import { colors, space } from '../theme';
 import { ClassificationTab } from './analyses/ClassificationTab';
 import { LiquidationTab } from './analyses/LiquidationTab';
@@ -14,11 +18,50 @@ import { ToPlayTab } from './analyses/ToPlayTab';
 
 const TABS = ['Projection', 'Liquidation', 'Classification', 'To Play'] as const;
 type Tab = (typeof TABS)[number];
+const TAB_KEY: Record<Tab, AnalysisKey> = {
+  Projection: 'projection',
+  Liquidation: 'liquidation',
+  Classification: 'classification',
+  'To Play': 'toPlay',
+};
+
+function apText(result: CalcResult): string {
+  return result.weightedAp === null
+    ? 'House money'
+    : formatPrice(Math.round(result.weightedAp * 10000) / 10000);
+}
+
+/** TS, NE, AP and the cost donut (002 FR-017). */
+function SummaryCard({ result }: { result: CalcResult }) {
+  const { grossCost, recovered, atRisk, houseMoneyProfit } = result.costSplit;
+  return (
+    <Card title="Summary">
+      <KeyValue label="Total shares (TS)">{formatShares(result.totalShares)}</KeyValue>
+      <KeyValue label="Net expense (NE)">{formatMoney(result.netExpense)}</KeyValue>
+      <KeyValue label="Weighted average price">{apText(result)}</KeyValue>
+      {grossCost > 0 ? (
+        <View style={{ marginTop: space.md }}>
+          <Donut
+            summary="Cost split"
+            formatValue={formatMoney}
+            slices={[
+              { key: 'recovered', label: 'Recovered by sales', value: recovered },
+              { key: 'atRisk', label: 'Still at risk', value: atRisk },
+              { key: 'profit', label: 'House-money profit', value: houseMoneyProfit },
+            ]}
+          />
+        </View>
+      ) : null}
+    </Card>
+  );
+}
 
 export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
   const { positionId, whatIf } = route.params;
   const position = usePosition(positionId);
   const [tab, setTab] = useState<Tab>('Projection');
+  const [prefs, setPrefs] = usePreferences();
+  const view = prefs.analysisView[TAB_KEY[tab]];
   const outcome = useMemo(
     () => (position ? safeCalculate(position, whatIf) : null),
     [position, whatIf],
@@ -64,6 +107,7 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
   } else {
     body = (
       <>
+        <SummaryCard result={result} />
         <View style={styles.tabs} accessibilityRole="tablist">
           {TABS.map((t) => (
             <Pressable
@@ -78,11 +122,23 @@ export function AnalysesScreen({ route, navigation }: ScreenProps<'Analyses'>) {
             </Pressable>
           ))}
         </View>
-        {tab === 'Projection' ? <ProjectionTab result={result} position={position} /> : null}
-        {tab === 'Liquidation' ? <LiquidationTab result={result} /> : null}
-        {tab === 'Classification' ? <ClassificationTab result={result} /> : null}
+        {!(tab === 'Classification' && result.status === 'HOUSE_MONEY') ? (
+          <ViewToggle
+            value={view}
+            onChange={(v) => setPrefs({ analysisView: { [TAB_KEY[tab]]: v } })}
+          />
+        ) : null}
+        {tab === 'Projection' ? (
+          <ProjectionTab result={result} position={position} view={view} />
+        ) : null}
+        {tab === 'Liquidation' ? <LiquidationTab result={result} view={view} /> : null}
+        {tab === 'Classification' ? <ClassificationTab result={result} view={view} /> : null}
         {tab === 'To Play' ? (
-          <ToPlayTab result={result} profitZoneThreshold={position.profitZoneThreshold} />
+          <ToPlayTab
+            result={result}
+            profitZoneThreshold={position.profitZoneThreshold}
+            view={view}
+          />
         ) : null}
       </>
     );
